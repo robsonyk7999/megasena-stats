@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estatísticas da Mega-Sena</title>
+<meta name="claude:search" content="Painel interativo com as estatísticas de 660 concursos da Mega-Sena, de dezembro de 2021 a dezembro de 2026. Mostra gráficos de frequência, atraso e intervalo das dezenas, duplas e ternos, pares e ímpares, primos e finais 0 e 5, com filtro de período, sobreposição de um segundo período e comparação de dezenas escolhidas. Tem uma aba com todos os resultados por concurso e data. Painel de loteria, estatística de dezenas.">
+<meta name="theme-color" content="#0b5a39">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mega Stats">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icone-180.png">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6f4,#0c110e);--card:light-dark(#ffffff,#161c18);--ink:light-dark(#191919,#efefef);--ink2:light-dark(#5b625d,#a3aba6);
+--line:light-dark(#e4e7e5,#2a322d);--grid:light-dark(#e7e7e7,#303030);--axis:light-dark(#c2c2c2,#474747);--wash:light-dark(rgba(11,11,11,.05),rgba(255,255,255,.06));
+--band:#0b5a39;--band2:#0e6b45;--gold:#f6c744;
+--c1:light-dark(#257de0,#338ced);--c2:light-dark(#f47230,#e76624);--c3:light-dark(#00b894,#00a888);--c4:light-dark(#f2a600,#d28e05);
+--c5:light-dark(#ee7fac,#e24d8b);--c6:light-dark(#008a17,#0aac23);--c7:light-dark(#6a4ce2,#9887ef);--c8:light-dark(#ec4647,#eb6263);
+--exp:light-dark(#9a9f9c,#6f7672)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.1;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+header{background:var(--band);color:#fff;padding:28px 0 22px}
+header h1{font-size:clamp(28px,4.4vw,46px);font-weight:800;max-width:22ch}
+header p{margin:10px 0 0;color:#d9eee3;max-width:70ch}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,44%),1fr));gap:10px;margin-top:20px}
+.kpi{background:var(--band2);border-radius:10px;padding:12px 14px}
+.kpi b{display:block;font:800 28px/1.1 Archivo,system-ui,sans-serif;color:#fff}
+.kpi span{font-size:13px;color:#cfe8da}
+.kpi b em{font-style:normal;color:var(--gold)}
+.bar{background:var(--card);border-bottom:1px solid var(--line);padding:12px 0}
+.filters{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-end}
+.fg{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+.fg>label{display:grid;gap:2px;font-size:13px;color:var(--ink2)}
+.filters:has(.per){display:grid;gap:10px}
+.per{display:grid;grid-template-columns:210px minmax(0,200px) minmax(0,180px) minmax(0,180px);gap:8px;align-items:end}
+.per>label{display:grid;gap:2px;font-size:13px;color:var(--ink2)}
+.per>.ptag{display:flex;align-items:center;gap:6px;min-height:44px;font-size:15px;font-weight:700;color:var(--ink)}
+.per>.ptag .sw{margin-right:0}
+#btag label:not(.ptag){transition:opacity .15s}
+#btag.off label:not(.ptag){opacity:.5}
+@media(max-width:760px){.per{grid-template-columns:1fr 1fr}.per>.ptag,.per>label:nth-child(2){grid-column:1/-1}}
+select,input[type=date],input[type=search],input[type=number]{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px solid var(--axis);border-radius:8px;background:var(--card);color:var(--ink)}
+.fg>label.chk,.chk{display:flex;gap:8px;align-items:center;min-height:44px;font-size:15px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--band2)}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--c1);outline-offset:2px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+details.pick{margin-top:10px}
+details.pick summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-weight:600}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;padding:4px 0 6px}
+.chip{min-height:44px;border:1px solid var(--axis);background:var(--card);color:var(--ink);border-radius:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.chip:hover{background:var(--wash)}
+.chip[aria-pressed=true]{color:#fff;border-color:transparent}
+.chip.dk[aria-pressed=true]{color:#0b0b0b}
+.pickrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;color:var(--ink2)}
+.ghost{min-height:44px;padding:0 14px;border:1px solid var(--axis);border-radius:8px;background:transparent;color:var(--ink)}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding:14px 0 0;border-bottom:1px solid var(--line)}
+.tabs button{flex:none;min-height:44px;padding:0 16px;border:0;border-bottom:3px solid transparent;background:none;color:var(--ink2);font-weight:600}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--band2)}
+main{padding:18px 0 40px}
+.panel{display:none}.panel.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+.card h2{font-size:21px;margin-bottom:4px}
+.card h3{font-size:16px;margin:0 0 6px}
+.sub{color:var(--ink2);font-size:14px;margin:0 0 10px;max-width:80ch}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--ink2);margin:4px 0 6px}
+.legend .ln{display:inline-block;width:18px;height:0;border-top:2px solid;vertical-align:4px;margin-right:5px}
+.legend .ln.d{border-top-style:dashed}
+.scroll{overflow-x:auto}
+svg{display:block;width:100%;overflow:visible}
+.wide{min-width:640px}
+.grid{stroke:var(--grid);stroke-width:1}.base{stroke:var(--axis);stroke-width:1}
+.tk{fill:var(--ink2);font-size:11px;font-variant-numeric:tabular-nums}
+.exp{stroke:var(--ink2);stroke-width:1.5;stroke-dasharray:5 4}
+.hit{fill:transparent}.hl{fill:var(--wash)}
+.lnp{fill:none;stroke-width:2;stroke-linejoin:round}
+.xh{stroke:var(--axis);stroke-width:1}
+.lab{fill:var(--ink);font-size:12px;font-weight:600}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.cols3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.balls{display:flex;flex-wrap:wrap;gap:6px}
+.ball{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--wash);border:1px solid var(--line);font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+.ball.s{color:#fff;border-color:transparent}.ball.s.dk{color:#0b0b0b}
+.rank{display:grid;gap:6px}
+.rk{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;font-size:14px}
+.rk .tr{height:10px;background:var(--wash);border-radius:5px;overflow:hidden}
+.rk .tr i{display:block;height:100%;background:var(--c1);border-radius:5px}
+.rk b{font-variant-numeric:tabular-nums}
+.rk .nm{font-weight:700;font-variant-numeric:tabular-nums;min-width:5.6em}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--axis);border-radius:8px;overflow:hidden;margin-bottom:8px}
+.seg button{min-height:44px;padding:0 14px;border:0;background:transparent;color:var(--ink2);font-weight:600}
+.seg button[aria-pressed=true]{background:var(--band2);color:#fff}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:13px;color:var(--ink2);font-weight:600;white-space:nowrap}
+th button{all:unset;cursor:pointer;min-height:32px}
+th button:focus-visible{outline:3px solid var(--c1)}
+td .balls{gap:4px}td .ball{width:30px;height:30px;font-size:13px}
+.vir{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:10px;background:var(--gold);color:#3a2c00;font-size:12px;font-weight:700}
+.note{font-size:14px;color:var(--ink2)}
+.empty{padding:28px;text-align:center;color:var(--ink2)}
+#tip{position:fixed;z-index:9;pointer-events:none;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 4px 18px rgba(0,0,0,.15);border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.45;display:none;max-width:260px}
+#tip b{font-weight:700}
+footer{border-top:1px solid var(--line);padding:18px 0 30px;color:var(--ink2);font-size:14px}
+@media(max-width:600px){.kpi b{font-size:21px}.kpi{padding:10px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+<div class="wrap">
+<h1>__TOTAL__ concursos da Mega-Sena: as diferenças são do tamanho do acaso</h1>
+<p id="hsub">Resultados oficiais da Mega-Sena. Escolha o período, sobreponha um segundo período e compare as dezenas que quiser.</p>
+<div class="kpis" id="kpis"></div>
+</div>
+</header>
+
+<div class="bar">
+<div class="wrap">
+<div class="filters">
+<div class="per">
+<span class="ptag"><span class="sw" style="background:var(--c1)"></span>Período A</span>
+<label>Intervalo<select id="pa"></select></label>
+<label>De<input type="date" id="fa"></label>
+<label>Até<input type="date" id="ta"></label>
+</div>
+<div class="per" id="btag">
+<label class="ptag chk"><input type="checkbox" id="bon"><span class="sw" style="background:var(--c2)"></span>Sobrepor período B</label>
+<label>Intervalo<select id="pb"></select></label>
+<label>De<input type="date" id="fb"></label>
+<label>Até<input type="date" id="tb"></label>
+</div>
+</div>
+<details class="pick" id="pick" open>
+<summary>Dezenas para comparar <span class="note" id="pcount"></span></summary>
+<div class="chips" id="chips"></div>
+<div class="pickrow"><button class="ghost" id="clr" type="button">Limpar seleção</button><span id="pmsg">Escolha até 8 dezenas. Elas ganham uma cor e aparecem destacadas em todas as abas.</span></div>
+</details>
+<nav class="tabs" id="tabs" aria-label="Abas">
+<button data-t="frequencia">Frequência</button>
+<button data-t="evolucao">Comparar dezenas</button>
+<button data-t="intervalos">Atrasos e intervalos</button>
+<button data-t="combinacoes">Duplas e ternos</button>
+<button data-t="padroes">Pares, primos e finais</button>
+<button data-t="resultados">Todos os resultados</button>
+</nav>
+</div>
+</div>
+
+<main class="wrap">
+
+<section class="panel" id="p-frequencia">
+<div class="card">
+<h2 id="fqT">Quantas vezes cada dezena saiu</h2>
+<p class="sub" id="fqS"></p>
+<div class="legend" id="fqL"></div>
+<div class="scroll"><svg id="fq" class="wide"></svg></div>
+</div>
+<div class="cols3">
+<div class="card"><h3>Mais sorteadas</h3><div class="rank" id="top"></div></div>
+<div class="card"><h3>Menos sorteadas</h3><div class="rank" id="bot"></div></div>
+<div class="card"><h3>Nunca sorteadas no período</h3><div id="never"></div></div>
+</div>
+</section>
+
+<section class="panel" id="p-evolucao">
+<div class="card">
+<h2>Comparar dezenas ao longo do tempo</h2>
+<p class="sub" id="evS"></p>
+<div class="seg" id="evM"><button data-m="acum">Vezes acumuladas</button><button data-m="dif">Diferença do esperado</button><button data-m="atr">Atraso</button></div>
+<div class="legend" id="evL"></div>
+<svg id="ev"></svg>
+</div>
+<div class="card">
+<h3>As dezenas escolhidas, lado a lado</h3>
+<div class="scroll"><table id="evT"></table></div>
+</div>
+</section>
+
+<section class="panel" id="p-intervalos">
+<div class="card">
+<h2>De quanto em quanto tempo cada dezena aparece</h2>
+<p class="sub" id="gpS"></p>
+<div class="seg" id="gpM"><button data-m="at">Atraso atual</button><button data-m="max">Maior intervalo</button><button data-m="mean">Intervalo médio</button></div>
+<div class="legend" id="gpL"></div>
+<div class="scroll"><svg id="gp" class="wide"></svg></div>
+</div>
+<div class="card">
+<h3>Tabela das 60 dezenas no período A</h3>
+<p class="sub">Clique no título de uma coluna para ordenar.</p>
+<div class="scroll"><table id="gpT"></table></div>
+</div>
+</section>
+
+<section class="panel" id="p-combinacoes">
+<div class="card">
+<h2>Dezenas que mais saíram juntas</h2>
+<p class="sub" id="cbS"></p>
+<label class="chk"><input type="checkbox" id="ds"> Mostrar só combinações com as dezenas selecionadas</label>
+</div>
+<div class="cols">
+<div class="card"><h3>Duplas</h3><p class="sub" id="duS"></p><div class="rank" id="du"></div></div>
+<div class="card"><h3>Ternos</h3><p class="sub" id="teS"></p><div class="rank" id="te"></div></div>
+</div>
+<div class="cols">
+<div class="card"><h3>Maior sequência de dezenas vizinhas no concurso</h3><p class="sub">Exemplo: 46 e 47 no mesmo sorteio é uma sequência de 2.</p><div class="legend" id="sqL"></div><svg id="sq"></svg></div>
+<div class="card"><h3>Duplas vizinhas que mais saíram</h3><div class="rank" id="vz"></div></div>
+</div>
+</section>
+
+<section class="panel" id="p-padroes">
+<div class="cols">
+<div class="card"><h3>Pares e ímpares por concurso</h3><p class="sub">Quantas dezenas pares saíram. O resto são ímpares.</p><div class="legend" id="ppL"></div><svg id="pp"></svg></div>
+<div class="card"><h3>Números primos por concurso</h3><p class="sub">São 17 primos entre 1 e 60.</p><div class="legend" id="prL"></div><svg id="pr"></svg></div>
+</div>
+<div class="cols">
+<div class="card"><h3>Dezenas com final 0 ou 5 por concurso</h3><p class="sub">São 12 dezenas: 05, 10, 15 ... 60.</p><div class="legend" id="f5L"></div><svg id="f5"></svg></div>
+<div class="card"><h3>Frequência de cada primo</h3><div class="legend" id="prfL"></div><svg id="prf"></svg></div>
+</div>
+<div class="card"><h3>Frequência de cada dezena com final 0 ou 5</h3><div class="legend" id="f5fL"></div><svg id="f5f"></svg></div>
+</section>
+
+<section class="panel" id="p-resultados">
+<div class="card">
+<h2>Todos os resultados</h2>
+<div class="filters">
+<label class="chk"><input type="checkbox" id="rper"> Só o período A</label>
+<label class="chk"><input type="checkbox" id="rvir"> Só Mega da Virada</label>
+<div class="fg"><label>Mínimo de acertos com as dezenas selecionadas<select id="rmin"></select></label></div>
+<div class="fg"><label>Concurso<input type="search" id="rq" inputmode="numeric" placeholder="ex.: 2955"></label></div>
+</div>
+<p class="sub" id="rS"></p>
+<div class="balls" id="rH"></div>
+</div>
+<div class="card"><div class="scroll"><table id="rt" class="stack"></table></div></div>
+</section>
+
+</main>
+
+<footer><div class="wrap">
+<p>Dados: API pública de resultados das Loterias Caixa, concursos __FAIXA__. Versão __VERSAO__. Painel não oficial, feito para estudo.</p>
+<p>Cada sorteio é independente: uma dezena que saiu muito não tem mais chance de sair de novo, e uma atrasada não está "devendo". Em 2 mil simulações de 660 sorteios aleatórios, alguma dezena saiu 88 vezes ou mais em 21% delas, e alguma saiu 46 vezes ou menos em 23%.</p>
+</div></footer>
+
+<div id="tip" role="status"></div>
+
+<script>
+{
+const R=__DATA__;
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const P2=n=>String(n).padStart(2,'0');
+const VIR=new Set(R.filter(r=>r[1].startsWith('31/12')||r[0]===2955).map(r=>r[0]));
+const rows=R.map(([n,d,dz])=>{const[a,b,c]=d.split('/').map(Number);return{n,d,t:new Date(c,b-1,a),dz:[...dz].sort((x,y)=>x-y),v:VIR.has(n)}}).sort((a,b)=>a.n-b.n);
+const PR=[2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59],PRS=new Set(PR),F5=[5,10,15,20,25,30,35,40,45,50,55,60];
+const Cb=(n,k)=>{if(k<0||k>n)return 0;let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return r};
+const TT=Cb(60,6),expD=m=>[0,1,2,3,4,5,6].map(k=>Cb(m,k)*Cb(60-m,6-k)/TT);
+const COL=['var(--c1)','var(--c2)','var(--c3)','var(--c4)','var(--c5)','var(--c6)','var(--c7)','var(--c8)'];
+const first=rows[0].t,last=rows[rows.length-1].t;
+const iso=t=>`${t.getFullYear()}-${P2(t.getMonth()+1)}-${P2(t.getDate())}`;
+const fromIso=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const brd=t=>`${P2(t.getDate())}/${P2(t.getMonth()+1)}/${t.getFullYear()}`;
+const nf1=new Intl.NumberFormat('pt-BR',{maximumFractionDigits:1}),nf0=new Intl.NumberFormat('pt-BR',{maximumFractionDigits:0});
+const YRS=[...new Set(rows.map(r=>r.t.getFullYear()))].filter(y=>y>2021);
+const PRE=[['tudo','Todo o período'],['12m','Últimos 12 meses'],['24m','Últimos 24 meses'],...YRS.map(y=>[String(y),'Ano de '+y]),['custom','Personalizado']];
+
+let S={a:{p:'tudo',f:iso(first),t:iso(last)},b:{on:false,p:'2025',f:'2025-01-01',t:'2025-12-31'},sel:[10,26],slot:{10:0,26:1},tab:'frequencia',em:'acum',gm:'at',ds:false,rmin:0,rvir:false,rper:true,rq:'',sort:['d',1]};
+
+function range(o){
+  if(o.p==='tudo')return[first,last];
+  if(o.p==='12m'||o.p==='24m'){const m=o.p==='12m'?12:24;return[new Date(last.getFullYear(),last.getMonth()-m,last.getDate()+1),last]}
+  if(/^\d{4}$/.test(o.p))return[new Date(+o.p,0,1),new Date(+o.p,11,31)];
+  const f=o.f?fromIso(o.f):first,t=o.t?fromIso(o.t):last;return f<=t?[f,t]:[t,f];
+}
+const pick=o=>{const[f,t]=range(o);return rows.filter(r=>r.t>=f&&r.t<=t)};
+const desc=rs=>rs.length?`${rs.length} concursos, de ${rs[0].d} a ${rs[rs.length-1].d} (concursos ${rs[0].n} a ${rs[rs.length-1].n})`:'nenhum concurso';
+
+function stats(rs){
+  const N=rs.length,f=Array(61).fill(0),idx=Array.from({length:61},()=>[]);
+  rs.forEach((r,i)=>r.dz.forEach(d=>{f[d]++;idx[d].push(i)}));
+  const g=[null];let all=[];
+  for(let d=1;d<=60;d++){const x=idx[d],gs=[];for(let j=1;j<x.length;j++)gs.push(x[j]-x[j-1]);all=all.concat(gs);
+    g[d]={mean:gs.length?gs.reduce((a,b)=>a+b,0)/gs.length:null,max:gs.length?Math.max(...gs):null,at:x.length?N-1-x[x.length-1]:N}}
+  const dist=fn=>{const c=Array(7).fill(0);rs.forEach(r=>c[r.dz.filter(fn).length]++);return c};
+  const run=Array(7).fill(0);rs.forEach(r=>{let b=1,c=1;for(let i=1;i<6;i++){c=r.dz[i]===r.dz[i-1]+1?c+1:1;b=Math.max(b,c)}run[b]++});
+  return{N,f,g,gm:all.length?all.reduce((a,b)=>a+b,0)/all.length:0,par:dist(d=>d%2===0),pr:dist(d=>PRS.has(d)),f5:dist(d=>d%5===0),run};
+}
+function combos(rs,k){const m=new Map();for(const r of rs){const z=r.dz;
+  for(let i=0;i<6;i++)for(let j=i+1;j<6;j++){if(k===2){const key=z[i]*100+z[j];m.set(key,(m.get(key)||0)+1)}else for(let l=j+1;l<6;l++){const key=(z[i]*100+z[j])*100+z[l];m.set(key,(m.get(key)||0)+1)}}}
+  return m}
+const unkey=(key,k)=>k===2?[Math.floor(key/100),key%100]:[Math.floor(key/10000),Math.floor(key/100)%100,key%100];
+
+/* escalas e desenho */
+function stepOf(x){if(x<=0)return 1;const e=10**Math.floor(Math.log10(x));return[1,2,2.5,5,10].map(s=>s*e).find(s=>s>=x-1e-9)}
+function scale(lo,hi){if(hi<=lo)hi=lo+1;const st=stepOf((hi-lo)/4);return{lo:Math.floor(lo/st+1e-9)*st,hi:Math.ceil(hi/st-1e-9)*st,st}}
+const bp=(x,y,w,h)=>{const r=Math.min(4,w/2,h);return`M${x},${y+h}V${y+r}Q${x},${y} ${x+r},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y+h}Z`};
+const tipEl=$('#tip');
+function tip(e,html){tipEl.innerHTML=html;tipEl.style.display='block';const r=tipEl.getBoundingClientRect();let x=e.clientX+14,y=e.clientY+14;if(x+r.width>innerWidth-8)x=e.clientX-r.width-14;if(y+r.height>innerHeight-8)y=e.clientY-r.height-14;tipEl.style.left=Math.max(8,x)+'px';tipEl.style.top=Math.max(8,y)+'px'}
+const hide=()=>{tipEl.style.display='none'};
+const legend=(el,items)=>{$(el).innerHTML=items.map(i=>i.dash?`<span><span class="ln d" style="border-color:${i.col}"></span>${i.name}</span>`:`<span><span class="sw" style="background:${i.col}"></span>${i.name}</span>`).join('')};
+
+function bars(svg,o){
+  const W=svg.clientWidth||640,H=o.h||250,m={l:44,r:10,t:14,b:o.mark?34:28};
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('height',H);
+  const n=o.labels.length,k=o.series.length;
+  const sc=scale(0,Math.max(o.line??0,...o.series.flatMap(s=>s.vals),0.001));
+  const pw=W-m.l-m.r,ph=H-m.t-m.b,gw=pw/n,bw=gw*(n>20?0.88:0.7),w=Math.max(1,(bw-2*(k-1))/k);
+  const y=v=>m.t+ph-(v-sc.lo)/(sc.hi-sc.lo)*ph;
+  let s=`<rect class="hl" x="0" y="${m.t}" width="0" height="${ph}"/>`;
+  for(let v=sc.lo;v<=sc.hi+1e-9;v+=sc.st)s+=`<line class="grid" x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}"/><text class="tk" x="${m.l-6}" y="${y(v)+4}" text-anchor="end">${o.yf(v)}</text>`;
+  const every=gw>=17?1:gw>=9?5:10;
+  o.labels.forEach((L,i)=>{const gx=m.l+i*gw,x0=gx+(gw-bw)/2;
+    o.series.forEach((se,j)=>{const v=se.vals[i]||0,h=y(sc.lo)-y(v);if(h>0.2)s+=`<path d="${bp(x0+j*(w+2),y(v),w,h)}" style="fill:${se.col}"/>`});
+    if(every===1||o.num?.(i)%every===0||i===0)s+=`<text class="tk" x="${gx+gw/2}" y="${m.t+ph+16}" text-anchor="middle">${L}</text>`;
+    const mk=o.mark?.(i);if(mk)s+=`<circle cx="${gx+gw/2}" cy="${H-7}" r="4" style="fill:${mk}"/>`;});
+  s+=`<line class="base" x1="${m.l}" x2="${W-m.r}" y1="${y(sc.lo)}" y2="${y(sc.lo)}"/>`;
+  if(o.line!=null)s+=`<line class="exp" x1="${m.l}" x2="${W-m.r}" y1="${y(o.line)}" y2="${y(o.line)}"/><text class="tk" x="${W-m.r}" y="${y(o.line)-6}" text-anchor="end">${o.lineName}</text>`;
+  o.labels.forEach((L,i)=>s+=`<rect class="hit" data-i="${i}" x="${m.l+i*gw}" y="${m.t}" width="${gw}" height="${ph+m.b}"/>`);
+  svg.innerHTML=s;const hl=svg.querySelector('.hl');
+  svg.onpointermove=e=>{const i=e.target.dataset?.i;if(i==null){hide();hl.setAttribute('width',0);return}hl.setAttribute('x',m.l+i*gw);hl.setAttribute('width',gw);tip(e,o.tip(+i))};
+  svg.onpointerleave=()=>{hide();hl.setAttribute('width',0)};
+}
+
+function lines(svg,o){
+  const W=svg.clientWidth||640,H=o.h||300,m={l:44,r:44,t:14,b:30};
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('height',H);
+  const N=o.x.length;
+  if(N<2||!o.series.length){svg.innerHTML=`<text class="tk" x="${W/2}" y="${H/2}" text-anchor="middle" style="font-size:14px">${o.empty}</text>`;svg.onpointermove=null;return}
+  const all=o.series.flatMap(s=>s.vals),sc=scale(Math.min(0,...all),Math.max(...all));
+  const pw=W-m.l-m.r,ph=H-m.t-m.b,x=i=>m.l+i/(N-1)*pw,y=v=>m.t+ph-(v-sc.lo)/(sc.hi-sc.lo)*ph;
+  let s='';
+  for(let v=sc.lo;v<=sc.hi+1e-9;v+=sc.st)s+=`<line class="${Math.abs(v)<1e-9?'base':'grid'}" x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}"/><text class="tk" x="${m.l-6}" y="${y(v)+4}" text-anchor="end">${nf1.format(v)}</text>`;
+  for(let j=0;j<5;j++){const i=Math.round(j*(N-1)/4);s+=`<text class="tk" x="${x(i)}" y="${H-8}" text-anchor="${j===0?'start':j===4?'end':'middle'}">${o.x[i]}</text>`}
+  o.series.forEach(se=>{s+=`<path class="lnp" style="stroke:${se.col}${se.dash?';stroke-dasharray:5 4;stroke-width:1.5':''}" d="${se.vals.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+','+y(v).toFixed(1)).join('')}"/>`});
+  const ends=o.series.filter(se=>!se.dash).map(se=>({y:y(se.vals[N-1]),t:se.name})).sort((a,b)=>a.y-b.y);
+  if(ends.length<=4){for(let i=1;i<ends.length;i++)if(ends[i].y-ends[i-1].y<14)ends[i].y=ends[i-1].y+14;ends.forEach(e=>s+=`<text class="lab" x="${W-m.r+6}" y="${e.y+4}">${e.t}</text>`)}
+  s+=`<line class="xh" x1="0" x2="0" y1="${m.t}" y2="${m.t+ph}" style="display:none"/><g class="dots"></g><rect class="hit" x="${m.l}" y="${m.t}" width="${pw}" height="${ph}"/>`;
+  svg.innerHTML=s;const xh=svg.querySelector('.xh'),dots=svg.querySelector('.dots');
+  svg.onpointermove=e=>{const b=svg.getBoundingClientRect(),px=(e.clientX-b.left)*(W/b.width);if(px<m.l-4||px>W-m.r+4){svg.onpointerleave();return}
+    const i=Math.max(0,Math.min(N-1,Math.round((px-m.l)/pw*(N-1))));xh.setAttribute('x1',x(i));xh.setAttribute('x2',x(i));xh.style.display='';
+    dots.innerHTML=o.series.map(se=>`<circle cx="${x(i)}" cy="${y(se.vals[i])}" r="4.5" style="fill:${se.col};stroke:var(--card);stroke-width:2"/>`).join('');
+    tip(e,o.tip(i))};
+  svg.onpointerleave=()=>{hide();xh.style.display='none';dots.innerHTML=''};
+}
+
+/* seleção de dezenas */
+const colOf=d=>S.slot[d]!=null?COL[S.slot[d]]:null;
+const dk=d=>S.slot[d]===3?' dk':'';
+const ball=d=>{const c=colOf(d);return c?`<span class="ball s${dk(d)}" style="background:${c}">${P2(d)}</span>`:`<span class="ball">${P2(d)}</span>`};
+function toggle(d){
+  if(S.sel.includes(d)){S.sel=S.sel.filter(x=>x!==d);delete S.slot[d]}
+  else{if(S.sel.length>=8){$('#pmsg').textContent='Limite de 8 dezenas. Desmarque uma para escolher outra.';return}
+    const used=new Set(Object.values(S.slot));let k=0;while(used.has(k))k++;S.sel.push(d);S.slot[d]=k}
+  $('#pmsg').textContent='Escolha até 8 dezenas. Elas ganham uma cor e aparecem destacadas em todas as abas.';
+  update();
+}
+function drawChips(){
+  $('#chips').innerHTML=Array.from({length:60},(_,i)=>{const d=i+1,c=colOf(d);return`<button type="button" class="chip${dk(d)}" data-d="${d}" aria-pressed="${!!c}" ${c?`style="background:${c}"`:''}>${P2(d)}</button>`}).join('');
+  $('#pcount').textContent=S.sel.length?`(${S.sel.length} escolhida${S.sel.length>1?'s':''}: ${[...S.sel].sort((a,b)=>a-b).map(P2).join(', ')})`:'(nenhuma escolhida)';
+}
+
+/* estado calculado */
+let A,B,sA,sB;
+function compute(){A=pick(S.a);B=S.b.on?pick(S.b):null;sA=stats(A);sB=B?stats(B):null}
+const DZ=Array.from({length:60},(_,i)=>i+1);
+const ser=(fa,fb)=>{const s=[{name:'Período A',col:COL[0],vals:fa}];if(sB)s.push({name:'Período B',col:COL[1],vals:fb});return s};
+
+function kpis(){
+  const f=sA.f,N=sA.N;
+  if(!N){$('#kpis').innerHTML='<div class="kpi"><b>0</b><span>concursos no período A</span></div>';return}
+  const mx=DZ.reduce((a,d)=>f[d]>f[a]?d:a,1),mn=DZ.reduce((a,d)=>f[d]<f[a]?d:a,1),at=DZ.reduce((a,d)=>sA.g[d].at>sA.g[a].at?d:a,1),lr=A[A.length-1];
+  const K=[[N,'concursos no período A'],[`<em>${P2(mx)}</em> · ${f[mx]}x`,'mais sorteada'],[`<em>${P2(mn)}</em> · ${f[mn]}x`,'menos sorteada'],[`<em>${P2(at)}</em> · ${sA.g[at].at}`,'maior atraso, em concursos'],[nf1.format(N*6/60),'vezes esperadas por dezena'],[lr.dz.map(P2).join(' '),`último concurso do período (${lr.n})`]];
+  $('#kpis').innerHTML=K.map(([b,s])=>`<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join('');
+}
+
+/* abas */
+const R_={};
+R_.frequencia=()=>{
+  const pct=!!sB,N=sA.N;
+  const va=DZ.map(d=>pct?(N?sA.f[d]/N*100:0):sA.f[d]),vb=sB?DZ.map(d=>sB.N?sB.f[d]/sB.N*100:0):null;
+  $('#fqT').textContent=pct?'Em que porcentagem dos concursos cada dezena saiu':'Quantas vezes cada dezena saiu';
+  $('#fqS').textContent=`Período A: ${desc(A)}.`+(sB?` Período B: ${desc(B)}. Com dois períodos de tamanhos diferentes, o gráfico usa porcentagem dos concursos.`:' A linha tracejada é o esperado pelo acaso: 1 em cada 10 concursos.');
+  legend('#fqL',[...ser().map(s=>({name:s.name,col:s.col})),{name:'Esperado pelo acaso',col:'var(--ink2)',dash:1},...(S.sel.length?[{name:'Ponto colorido: dezena escolhida',col:'var(--ink2)'}]:[])].filter((x,i,a)=>a.length>2||!x.dash||true));
+  bars($('#fq'),{labels:DZ.map(P2),num:i=>i+1,series:ser(va,vb),line:pct?10:N/10,lineName:pct?'esperado 10%':'esperado '+nf1.format(N/10),yf:v=>pct?nf0.format(v)+'%':nf0.format(v),mark:i=>colOf(i+1),
+    tip:i=>{const d=i+1;let t=`<b>Dezena ${P2(d)}</b><br>A: ${sA.f[d]} vezes (${nf1.format(N?sA.f[d]/N*100:0)}%)`;if(sB)t+=`<br>B: ${sB.f[d]} vezes (${nf1.format(sB.N?sB.f[d]/sB.N*100:0)}%)`;return t+`<br>Esperado em A: ${nf1.format(N/10)} vezes`}});
+  const ord=[...DZ].sort((a,b)=>sA.f[b]-sA.f[a]||a-b),mx=Math.max(1,...DZ.map(d=>sA.f[d]));
+  const rk=list=>list.map(d=>`<div class="rk">${ball(d)}<span class="tr"><i style="width:${sA.f[d]/mx*100}%"></i></span><b>${sA.f[d]}x</b></div>`).join('');
+  $('#top').innerHTML=rk(ord.slice(0,10));$('#bot').innerHTML=rk(ord.slice(-10).reverse());
+  const nv=DZ.filter(d=>!sA.f[d]);$('#never').innerHTML=nv.length?`<div class="balls">${nv.map(ball).join('')}</div>`:`<p class="note">Nenhuma. Todas as 60 dezenas saíram pelo menos ${sA.f[ord[59]]} vez${sA.f[ord[59]]>1?'es':''} no período A.</p>`;
+};
+R_.evolucao=()=>{
+  $$('#evM button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.em));
+  const N=A.length,sel=[...S.sel].sort((a,b)=>S.slot[a]-S.slot[b]);
+  const txt={acum:'Quantas vezes cada dezena escolhida já tinha saído a cada concurso do período A. A linha tracejada é o esperado pelo acaso.',dif:'Vezes que a dezena saiu menos o esperado pelo acaso. Acima de zero, saiu mais que a média; abaixo, menos. As linhas sobem e descem sozinhas: é o acaso.',atr:'Quantos concursos a dezena estava sem sair. Cai a zero cada vez que ela é sorteada.'};
+  $('#evS').textContent=`${txt[S.em]} Período A: ${desc(A)}.`;
+  const series=sel.map(d=>{let c=0,a=0;const v=A.map((r,i)=>{const h=r.dz.includes(d);c+=h;a=h?0:a+1;return S.em==='acum'?c:S.em==='dif'?c-(i+1)/10:a});return{name:P2(d),col:colOf(d),vals:v,d}});
+  if(S.em==='acum'&&series.length)series.push({name:'Esperado',col:'var(--ink2)',dash:1,vals:A.map((r,i)=>(i+1)/10)});
+  legend('#evL',series.map(s=>({name:s.dash?'Esperado pelo acaso':'Dezena '+s.name,col:s.col,dash:s.dash})));
+  lines($('#ev'),{x:A.map(r=>r.n),series,empty:sel.length?'Poucos concursos no período A':'Escolha dezenas acima para comparar',
+    tip:i=>`<b>Concurso ${A[i].n}</b> · ${A[i].d}<br>${series.map(s=>`<span class="sw" style="background:${s.col}"></span>${s.dash?'Esperado':s.name}: ${nf1.format(s.vals[i])}`).join('<br>')}`});
+  const T=$('#evT');
+  if(!sel.length){T.innerHTML='<tr><td class="empty">Nenhuma dezena escolhida.</td></tr>';return}
+  T.innerHTML=`<thead><tr><th>Dezena</th><th>Vezes em A</th><th>% dos concursos</th><th>Intervalo médio</th><th>Maior intervalo</th><th>Atraso atual</th>${sB?'<th>Vezes em B</th><th>% em B</th>':''}</tr></thead><tbody>`+
+    sel.map(d=>{const g=sA.g[d];return`<tr><td>${ball(d)}</td><td>${sA.f[d]}</td><td>${nf1.format(N?sA.f[d]/N*100:0)}%</td><td>${g.mean==null?'-':nf1.format(g.mean)}</td><td>${g.max??'-'}</td><td>${g.at}</td>${sB?`<td>${sB.f[d]}</td><td>${nf1.format(sB.N?sB.f[d]/sB.N*100:0)}%</td>`:''}</tr>`}).join('')+'</tbody>';
+};
+R_.intervalos=()=>{
+  $$('#gpM button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.gm));
+  const nm={at:'Atraso atual',max:'Maior intervalo',mean:'Intervalo médio'}[S.gm];
+  $('#gpS').textContent=`${nm} de cada dezena, em concursos. No período A, uma dezena volta em média a cada ${nf1.format(sA.gm)} concursos. O atraso atual é contado até o último concurso de cada período.`;
+  const val=(s,d)=>s.g[d][S.gm]??0;
+  legend('#gpL',ser().map(s=>({name:s.name,col:s.col})).concat({name:'Média geral de A',col:'var(--ink2)',dash:1}));
+  bars($('#gp'),{labels:DZ.map(P2),num:i=>i+1,series:ser(DZ.map(d=>val(sA,d)),sB?DZ.map(d=>val(sB,d)):null),line:S.gm==='at'?null:sA.gm,lineName:'média '+nf1.format(sA.gm),yf:v=>nf0.format(v),mark:i=>colOf(i+1),
+    tip:i=>{const d=i+1,f=s=>`atraso ${s.g[d].at}, maior ${s.g[d].max??'-'}, médio ${s.g[d].mean==null?'-':nf1.format(s.g[d].mean)}`;return`<b>Dezena ${P2(d)}</b><br>A: ${f(sA)}`+(sB?`<br>B: ${f(sB)}`:'')}});
+  const cols=[['d','Dezena'],['f','Vezes'],['mean','Intervalo médio'],['max','Maior intervalo'],['at','Atraso atual']];
+  const v=(d,k)=>k==='d'?d:k==='f'?sA.f[d]:(sA.g[d][k]??-1);
+  const [k,dir]=S.sort,list=[...DZ].sort((a,b)=>(v(a,k)-v(b,k))*dir||a-b);
+  $('#gpT').innerHTML=`<thead><tr>${cols.map(([c,t])=>`<th><button type="button" data-s="${c}">${t}${c===k?(dir>0?' ▲':' ▼'):''}</button></th>`).join('')}</tr></thead><tbody>`+
+    list.map(d=>{const g=sA.g[d];return`<tr><td>${ball(d)}</td><td>${sA.f[d]}</td><td>${g.mean==null?'-':nf1.format(g.mean)}</td><td>${g.max??'-'}</td><td>${g.at}</td></tr>`}).join('')+'</tbody>';
+};
+R_.combinacoes=()=>{
+  $('#ds').checked=S.ds;const N=A.length,sel=new Set(S.sel);
+  $('#cbS').textContent=`Período A: ${desc(A)}.`+(sB?' O número depois de "B" é quantas vezes a mesma combinação saiu no período B.':'')+(S.ds&&!S.sel.length?' Nenhuma dezena escolhida: mostrando todas.':'');
+  const list=(k,el,ex)=>{const m=combos(A,k),mb=B?combos(B,k):null;
+    let arr=[...m.entries()];if(S.ds&&sel.size)arr=arr.filter(([key])=>unkey(key,k).some(d=>sel.has(d)));
+    arr.sort((a,b)=>b[1]-a[1]||a[0]-b[0]);arr=arr.slice(0,15);const mx=arr[0]?.[1]||1;
+    $(el).innerHTML=arr.length?arr.map(([key,c])=>`<div class="rk"><span class="balls">${unkey(key,k).map(ball).join('')}</span><span class="tr"><i style="width:${c/mx*100}%"></i></span><b>${c}x${mb?` · B: ${mb.get(key)||0}`:''}</b></div>`).join(''):'<p class="note">Nenhuma combinação no período.</p>';
+    $(ex).textContent=`Pelo acaso, cada ${k===2?'dupla':'terno'} sairia junto cerca de ${nf1.format(N*(k===2?15/1770:20/34220))} vez${k===2?'es':''} no período A.`};
+  list(2,'#du','#duS');list(3,'#te','#teS');
+  const lab=['','Nenhuma','2 seguidas','3 seguidas','4 seguidas','5 seguidas','6 seguidas'];
+  const pc=(s,i)=>s.N?s.run[i]/s.N*100:0;
+  legend('#sqL',ser().map(s=>({name:s.name,col:s.col})));
+  bars($('#sq'),{h:220,labels:lab.slice(1),series:ser([1,2,3,4,5,6].map(i=>pc(sA,i)),sB?[1,2,3,4,5,6].map(i=>pc(sB,i)):null),yf:v=>nf0.format(v)+'%',
+    tip:i=>`<b>${lab[i+1]}</b><br>A: ${sA.run[i+1]} concursos (${nf1.format(pc(sA,i+1))}%)`+(sB?`<br>B: ${sB.run[i+1]} (${nf1.format(pc(sB,i+1))}%)`:'')});
+  const vz=new Map();A.forEach(r=>{for(let i=1;i<6;i++)if(r.dz[i]===r.dz[i-1]+1){const key=r.dz[i-1]*100+r.dz[i];vz.set(key,(vz.get(key)||0)+1)}});
+  let va=[...vz.entries()];if(S.ds&&sel.size)va=va.filter(([key])=>unkey(key,2).some(d=>sel.has(d)));va.sort((a,b)=>b[1]-a[1]||a[0]-b[0]);va=va.slice(0,10);const mv=va[0]?.[1]||1;
+  $('#vz').innerHTML=va.length?va.map(([key,c])=>`<div class="rk"><span class="balls">${unkey(key,2).map(ball).join('')}</span><span class="tr"><i style="width:${c/mv*100}%"></i></span><b>${c}x</b></div>`).join(''):'<p class="note">Nenhuma no período.</p>';
+};
+R_.padroes=()=>{
+  const dser=(key,m)=>{const e=expD(m),s=ser(sA[key].map(c=>sA.N?c/sA.N*100:0),sB?sB[key].map(c=>sB.N?c/sB.N*100:0):null);s.push({name:'Esperado pelo acaso',col:'var(--exp)',vals:e.map(x=>x*100)});return s};
+  const dchart=(id,key,m,lab)=>{const s=dser(key,m);legend(id+'L',s.map(x=>({name:x.name,col:x.col})));
+    bars($(id),{h:230,labels:[0,1,2,3,4,5,6].map(lab),series:s,yf:v=>nf0.format(v)+'%',
+      tip:i=>`<b>${lab(i)}</b><br>A: ${sA[key][i]} concursos (${nf1.format(s[0].vals[i])}%)`+(sB?`<br>B: ${sB[key][i]} (${nf1.format(s[1].vals[i])}%)`:'')+`<br>Esperado: ${nf1.format(s[s.length-1].vals[i])}%`})};
+  dchart('#pp','par',30,i=>`${i}P ${6-i}I`);dchart('#pr','pr',17,i=>`${i}`);dchart('#f5','f5',12,i=>`${i}`);
+  const fchart=(id,list)=>{const pct=!!sB,N=sA.N;const s=ser(list.map(d=>pct?(N?sA.f[d]/N*100:0):sA.f[d]),sB?list.map(d=>sB.N?sB.f[d]/sB.N*100:0):null);
+    legend(id+'L',s.map(x=>({name:x.name,col:x.col})).concat({name:'Esperado pelo acaso',col:'var(--ink2)',dash:1}));
+    bars($(id),{h:230,labels:list.map(P2),series:s,line:pct?10:N/10,lineName:'esperado',yf:v=>pct?nf0.format(v)+'%':nf0.format(v),mark:i=>colOf(list[i]),
+      tip:i=>{const d=list[i];return`<b>Dezena ${P2(d)}</b><br>A: ${sA.f[d]} vezes (${nf1.format(N?sA.f[d]/N*100:0)}%)`+(sB?`<br>B: ${sB.f[d]} vezes (${nf1.format(sB.N?sB.f[d]/sB.N*100:0)}%)`:'')}})};
+  fchart('#prf',PR);fchart('#f5f',F5);
+};
+let RROWS=[];
+R_.resultados=()=>{
+  $('#rper').checked=S.rper;$('#rvir').checked=S.rvir;$('#rq').value=S.rq;
+  const sel=S.sel,hits=r=>r.dz.filter(d=>sel.includes(d)).length;
+  $('#rmin').innerHTML=[0,1,2,3,4,5,6].map(i=>`<option value="${i}"${i===S.rmin?' selected':''}>${i===0?'Qualquer':i+' ou mais'}</option>`).join('');$('#rmin').disabled=!sel.length;
+  let rs=(S.rper?A:rows).slice().reverse();
+  if(S.rvir)rs=rs.filter(r=>r.v);
+  if(S.rq.trim())rs=rs.filter(r=>String(r.n).includes(S.rq.trim()));
+  const base=rs;if(sel.length&&S.rmin)rs=rs.filter(r=>hits(r)>=S.rmin);
+  RROWS=rs;
+  $('#rS').textContent=`${rs.length} concurso${rs.length===1?'':'s'} na lista.`+(sel.length?` Acertos das dezenas escolhidas (${[...sel].sort((a,b)=>a-b).map(P2).join(', ')}) nos ${base.length} concursos filtrados:`:' Escolha dezenas acima para ver quantas delas saíram em cada concurso.');
+  if(sel.length){const h=Array(7).fill(0);base.forEach(r=>h[hits(r)]++);$('#rH').innerHTML=h.map((c,i)=>i<=sel.length?`<span class="note" style="margin-right:12px"><b>${i}</b> acerto${i===1?'':'s'}: ${c}</span>`:'').join('')}else $('#rH').innerHTML='';
+  $('#rt').innerHTML=`<thead><tr><th>Concurso</th><th>Data</th><th>Dezenas sorteadas</th>${sel.length?'<th>Acertos</th>':''}<th>Pares e ímpares</th><th>Soma</th></tr></thead><tbody>`+
+    (rs.length?rs.map(r=>{const p=r.dz.filter(d=>d%2===0).length;return`<tr><td><b>${r.n}</b>${r.v?'<span class="vir">Virada</span>':''}</td><td>${r.d}</td><td><span class="balls">${r.dz.map(ball).join('')}</span></td>${sel.length?`<td>${hits(r)}</td>`:''}<td>${p}P ${6-p}I</td><td>${r.dz.reduce((a,b)=>a+b,0)}</td></tr>`}).join(''):`<tr><td colspan="6" class="empty">Nenhum concurso com esses filtros.</td></tr>`)+'</tbody>';
+};
+
+/* controles */
+const fill=(el,v)=>{$(el).innerHTML=PRE.map(([k,t])=>`<option value="${k}"${k===v?' selected':''}>${t}</option>`).join('')};
+function syncInputs(){
+  for(const[k,o]of[['a',S.a],['b',S.b]]){fill('#p'+k,o.p);if(o.p!=='custom'){const[f,t]=range(o);o.f=iso(f);o.t=iso(t)}$('#f'+k).value=o.f;$('#t'+k).value=o.t}
+  $('#bon').checked=S.b.on;for(const id of['#pb','#fb','#tb'])$(id).disabled=!S.b.on;$('#btag').classList.toggle('off',!S.b.on);
+}
+function update(){
+  syncInputs();compute();drawChips();kpis();
+  $$('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===S.tab));
+  $$('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+S.tab));
+  $('#hsub').textContent=`Período A: ${desc(A)}.`+(B?` Período B sobreposto: ${desc(B)}.`:' Escolha o período, sobreponha um segundo período e compare as dezenas que quiser.');
+  hide();R_[S.tab]();
+}
+for(const k of['a','b']){
+  $('#p'+k).addEventListener('change',e=>{S[k].p=e.target.value;update()});
+  for(const w of['f','t'])$('#'+w+k).addEventListener('change',e=>{if(!e.target.value)return;S[k][w]=e.target.value;S[k].p='custom';update()});
+}
+$('#bon').addEventListener('change',e=>{S.b.on=e.target.checked;update()});
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b)toggle(+b.dataset.d)});
+$('#clr').addEventListener('click',()=>{S.sel=[];S.slot={};update()});
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;S.tab=b.dataset.t;history.replaceState(null,'','#'+S.tab);update()});
+$('#evM').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b){S.em=b.dataset.m;R_.evolucao()}});
+$('#gpM').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b){S.gm=b.dataset.m;R_.intervalos()}});
+$('#gpT').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;const k=b.dataset.s;S.sort=[k,S.sort[0]===k?-S.sort[1]:(k==='d'?1:-1)];R_.intervalos()});
+$('#ds').addEventListener('change',e=>{S.ds=e.target.checked;R_.combinacoes()});
+$('#rper').addEventListener('change',e=>{S.rper=e.target.checked;R_.resultados()});
+$('#rvir').addEventListener('change',e=>{S.rvir=e.target.checked;R_.resultados()});
+$('#rmin').addEventListener('change',e=>{S.rmin=+e.target.value;R_.resultados()});
+$('#rq').addEventListener('input',e=>{S.rq=e.target.value;R_.resultados()});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(R_[h]&&h!==S.tab){S.tab=h;update()}});
+addEventListener('claude:export',e=>e.detail.setRows('#rt',RROWS.map(r=>({Concurso:String(r.n)+(r.v?' (Virada)':''),Data:r.d,Dezenas:r.dz.map(P2).join(' ')}))));
+let rz=0;const ro=new ResizeObserver(()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(()=>R_[S.tab]())});ro.observe($('main'));
+
+function start(d){
+  if(d&&d.a&&d.b)S=Object.assign(S,d);
+  const h=location.hash.slice(1);if(R_[h])S.tab=h;
+  window.claude?.hot?.snapshot?.(()=>S);
+  update();
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+<script>
+if('serviceWorker' in navigator&&(location.protocol==='https:'||/^(127\.0\.0\.1|localhost)$/.test(location.hostname)))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+</body>
+</html>

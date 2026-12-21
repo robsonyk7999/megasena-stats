@@ -28,6 +28,7 @@ __pycache__/
 dist/
 build/
 out/
+_site/
 coverage/
 *.log
 *.dmg

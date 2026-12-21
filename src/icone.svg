@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Mesmo desenho que o scripts/montar-site.py usa para gerar os ícones PNG. -->
+  <rect width="512" height="512" rx="112" fill="#0b5a39"/>
+  <g fill="#ffffff">
+    <circle cx="140" cy="200" r="46"/>
+    <circle cx="256" cy="200" r="46"/>
+    <circle cx="372" cy="200" r="46"/>
+    <circle cx="140" cy="316" r="46"/>
+    <circle cx="256" cy="316" r="46"/>
+  </g>
+  <circle cx="372" cy="316" r="46" fill="#f6c744"/>
+</svg>
