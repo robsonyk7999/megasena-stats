@@ -1,0 +1,41 @@
+# Testes de cada Pull Request no runner próprio do Proxmox (seção 2.5).
+# O runner precisa estar registrado com os rótulos self-hosted e linux.
+# Sem runner próprio, troque runs-on por ubuntu-latest (consome a cota de minutos).
+name: Testes
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testes-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  testes:
+    # Segurança (seção 2.7): não roda código de forks no runner próprio.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, linux]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Conferir que nenhum .env foi enviado
+        run: |
+          if git ls-files | grep -E '(^|/)\.env(\..+)?$' | grep -v '\.env\.example$'; then
+            echo "::error::Arquivo .env encontrado no repositório. Remova e use .env.example."
+            exit 1
+          fi
+
+      - name: Rodar os testes do projeto
+        run: |
+          if [ -x scripts/test.sh ]; then
+            ./scripts/test.sh
+          else
+            echo "::notice::scripts/test.sh ainda não existe. Nada para testar."
+          fi

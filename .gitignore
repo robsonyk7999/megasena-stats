@@ -1,0 +1,44 @@
+# Segredos (seção 2.7): só o .env.example vai para o repositório
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Sistemas operacionais
+.DS_Store
+._*
+Thumbs.db
+desktop.ini
+
+# Editores
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+
+# Dependências baixadas
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Arquivos gerados: builds, instaladores e PDFs vão para a Release
+dist/
+build/
+out/
+coverage/
+*.log
+*.dmg
+*.pkg
+*.msi
+*.exe
+*.deb
+*.rpm
+*.AppImage
+docs/*.pdf
+
+# Testes de navegador (Playwright)
+test-results/
+playwright-report/

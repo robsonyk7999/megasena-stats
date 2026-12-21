@@ -1,0 +1,23 @@
+# Copie para .github/workflows/docs-pdf.yml no repositório do projeto.
+name: Documentação em PDF
+
+on:
+  push:
+    branches: [main]
+    paths: ["docs/**/*.md"]
+  workflow_dispatch:
+
+jobs:
+  pdf:
+    runs-on: [self-hosted, linux]
+    steps:
+      # checkout e upload-artifact v5 ou mais novos exigem runner 2.327.1 ou mais novo.
+      - uses: actions/checkout@v7
+      - uses: robsonyk7999/padrao-documentacao@main
+        with:
+          files: docs/*.md
+          out: build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: documentacao-pdf
+          path: build/*.pdf
