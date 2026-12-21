@@ -5,6 +5,12 @@ Formato descrito em `padroes/versionamento.md` do repositório `workflow-padrao`
 ## Não publicado
 ### Adicionado
 - estrutura inicial criada a partir do repositório modelo.
+- painel de estatísticas da Mega-Sena (`src/painel.html`) com 6 abas: frequência, comparação de dezenas, atrasos e intervalos, duplas e ternos, pares, primos e finais, e todos os resultados.
+- resultados oficiais dos concursos 2440 a 3099 em `dados/concursos.json`.
+- app instalável no celular (PWA): manifesto, ícone e service worker para uso offline.
+- `scripts/montar-site.py`: monta o site em `_site/`, confere os dados e desenha os ícones PNG.
+- `.github/workflows/pages.yml`: publica o painel no GitHub Pages pelo runner próprio.
 
 ### Alterado
 - `.github/workflows/docs-pdf.yml`: `actions/checkout` e `actions/upload-artifact` passam para a v7 (Node 24), que exige runner 2.327.1 ou mais novo.
+- `scripts/test.sh`: monta o site numa pasta temporária e confere arquivos, manifesto, ícones e JavaScript.

@@ -1,0 +1,46 @@
+# Publica o painel no GitHub Pages a cada mudança na main.
+# Roda no runner próprio do Proxmox, que precisa ter python3 instalado.
+# Antes da primeira vez: Settings > Pages > Source: GitHub Actions.
+name: Publicar no GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths: ["src/**", "dados/**", "scripts/montar-site.py", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: [self-hosted, linux]
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Conferir o Python do runner
+        run: python3 --version
+
+      - name: Testar e montar o site
+        run: |
+          ./scripts/test.sh
+          python3 scripts/montar-site.py _site
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+      - id: deploy
+        uses: actions/deploy-pages@v5
