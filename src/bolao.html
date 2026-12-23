@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bolão da Virada</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0b5a39">
+<meta name="apple-mobile-web-app-title" content="Bolão">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icone-180.png">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6f4,#0c110e);--card:light-dark(#ffffff,#161c18);--ink:light-dark(#191919,#efefef);--ink2:light-dark(#5b625d,#a3aba6);
+--line:light-dark(#e4e7e5,#2a322d);--axis:light-dark(#8b928d,#6a736d);--wash:light-dark(#eef1ef,#212923);
+--band:#0b5a39;--band2:#0e6b45;--gold:#f6c744;--ok:light-dark(#0e6b45,#5fd39c);--bad:light-dark(#b3261e,#ff9d94)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(28px,5vw,42px);line-height:1.1;font-weight:800}
+h2{font-size:21px;line-height:1.2}
+h3{font-size:16px}
+.wrap{max-width:900px;margin:0 auto;padding:0 16px}
+header{background:var(--band);color:#fff;padding:26px 0 22px}
+header p{margin-top:8px;color:#d9eee3;max-width:60ch}
+.prog{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
+.prog div{background:var(--band2);border-radius:10px;padding:10px 12px}
+.prog b{display:block;font-size:26px;line-height:1.15;font-variant-numeric:tabular-nums}
+.prog span{font-size:13px;color:#cfe8da}
+main{display:grid;gap:16px;padding:16px 0 32px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.sub{color:var(--ink2);font-size:14px;margin-top:4px}
+button,input{font:inherit}
+button{cursor:pointer;color:inherit}
+button:disabled{cursor:not-allowed}
+:focus-visible{outline:3px solid light-dark(#257de0,#69aef5);outline-offset:2px}
+.nomes{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:12px}
+.nomes button{min-height:52px;padding:6px 12px;border:1px solid var(--axis);border-radius:10px;background:var(--card);text-align:left;font-weight:600}
+.nomes button small{display:block;font-weight:400;font-size:13px;color:var(--ink2)}
+.nomes button:hover{background:var(--wash)}
+form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:12px}
+form label{display:grid;gap:4px;font-size:14px;color:var(--ink2)}
+input{width:9ch;min-height:48px;padding:6px 10px;font-size:20px;letter-spacing:.2em;border:1px solid var(--axis);border-radius:8px;background:var(--card);color:var(--ink)}
+.bt{min-height:48px;padding:0 18px;border:1px solid var(--axis);border-radius:8px;background:transparent;font-weight:600}
+.bt.p{background:var(--band2);border-color:var(--band2);color:#fff}
+.bt.p:disabled{background:var(--wash);border-color:var(--line);color:var(--ink2)}
+.topo{display:flex;flex-wrap:wrap;gap:8px 12px;justify-content:space-between;align-items:center}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--axis);border-radius:10px;overflow:hidden;margin:14px 0 12px}
+.seg button{min-height:56px;padding:4px 6px;border:0;background:transparent;font-weight:600;font-size:15px;line-height:1.25}
+.seg button+button{border-left:1px solid var(--axis)}
+.seg small{display:block;font-weight:400;font-size:13px;color:var(--ink2)}
+.seg button[aria-pressed=true]{background:var(--band2);color:#fff}
+.seg button[aria-pressed=true] small{color:#d9eee3}
+.seg button:focus-visible{outline-offset:-4px}
+.volante{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:12px 0}
+@media(min-width:680px){.volante{grid-template-columns:repeat(10,1fr)}}
+.volante button{min-height:48px;padding:2px;border:1px solid var(--axis);border-radius:10px;background:var(--card);font-weight:700;font-variant-numeric:tabular-nums;line-height:1.15;overflow:hidden}
+.volante small{display:block;font-weight:400;font-size:11px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.volante button[aria-pressed=true]{background:var(--band2);border-color:var(--band2);color:#fff}
+.volante button[aria-pressed=true] small{color:#d9eee3}
+.volante button:disabled{background:var(--wash);border-color:var(--line);color:var(--ink2)}
+.acoes{position:sticky;bottom:0;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;background:var(--card);border-top:1px solid var(--line);padding:12px 0 calc(12px + env(safe-area-inset-bottom));margin-bottom:-16px}
+.acoes p{flex:1 1 180px;font-size:15px}
+.msg:empty{display:none}
+.msg{font-size:15px;font-weight:600}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+.lin{display:grid;grid-template-columns:7.5em 1fr;gap:4px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.lista{margin-top:10px}
+.lin>b{overflow-wrap:anywhere}
+.lin small{display:block;font-weight:400;color:var(--ink2);font-size:13px}
+.balls{display:flex;flex-wrap:wrap;gap:6px}
+.ball{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--band2);color:#fff;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+.ball.g{background:var(--gold);color:#3a2c00}
+.vazio{color:var(--ink2);font-size:14px}
+.donos{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px 12px;margin-top:12px}
+.donos div{display:flex;align-items:center;gap:8px}
+.donos .ball{flex:none}
+.donos .ball.v{background:transparent;border:2px dashed var(--axis);color:var(--ink2)}
+footer{color:var(--ink2);font-size:14px;padding-bottom:36px}
+footer p+p{margin-top:6px}
+a{color:inherit}
+@media(max-width:480px){.acoes{padding-top:8px}.acoes p{flex-basis:100%}.acoes button{flex:1}}
+@media(max-width:420px){.lin{grid-template-columns:1fr}.prog b{font-size:22px}.prog div{padding:8px 10px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Bolão da Mega da Virada</h1>
+<p>Cada pessoa faz um jogo de 7 dezenas e escolhe uma dezena para o jogo de 8 e outra para o jogo de 9.</p>
+<div class="prog" id="prog" hidden>
+<div><b id="p7"></b><span>jogos de 7 feitos</span></div>
+<div><b id="p8"></b><span>dezenas no jogo de 8</span></div>
+<div><b id="p9"></b><span>dezenas no jogo de 9</span></div>
+</div>
+</div></header>
+
+<main class="wrap">
+<section class="card" id="aviso"><p id="avisotxt" role="status">Carregando o bolão…</p><button class="bt" id="denovo" type="button" hidden style="margin-top:12px">Tentar de novo</button></section>
+
+<section class="card" id="quem" hidden>
+<h2>Quem é você?</h2>
+<p class="sub">Toque no seu nome para fazer os palpites.</p>
+<div class="nomes" id="nomes"></div>
+<form id="fpin" hidden>
+<label><span id="pinrot"></span><input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" required></label>
+<label id="pin2l">Repita o PIN<input id="pin2" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label>
+<button class="bt p" id="entrar">Entrar</button>
+</form>
+<p class="msg bad" id="pinmsg" role="alert"></p>
+</section>
+
+<section class="card" id="meu" hidden>
+<div class="topo"><h2>Palpites de <span id="eu"></span></h2><button class="bt" id="sair" type="button">Trocar pessoa</button></div>
+<div class="seg" id="seg" role="group" aria-label="Escolha o jogo"></div>
+<p class="sub" id="regra"></p>
+<div class="volante" id="vol"></div>
+<div class="acoes"><p id="escolha"></p><button class="bt" id="limpar" type="button">Limpar</button><button class="bt p" id="salvar" type="button">Salvar</button><p class="msg" id="msg" role="status" style="flex-basis:100%"></p></div>
+</section>
+
+<section class="card" id="g8" hidden><h2>Jogo de 8 dezenas</h2><p class="sub">Uma dezena por pessoa.</p><div class="donos"></div></section>
+<section class="card" id="g9" hidden><h2>Jogo de 9 dezenas</h2><p class="sub">Uma dezena por pessoa. A última é escolhida depois que todos terminarem.</p><div class="donos"></div></section>
+<section class="card" id="g7" hidden><h2>14 jogos de 7 dezenas</h2><p class="sub">Um por pessoa. Os outros 6 são montados depois, a partir dos palpites do grupo.</p><div class="lista"></div></section>
+</main>
+
+<footer class="wrap">
+<p id="atual"></p>
+<p>Os palpites ficam numa planilha de quem organiza o bolão, e todos com o link podem vê-los. <a href="./">Ver as estatísticas da Mega-Sena</a></p>
+</footer>
+
+<script>
+(() => {
+'use strict';
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
+const dd = (n) => String(n).padStart(2, '0');
+const guarda = { ler(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, gravar(k, v) { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+
+// O link do grupo traz, depois do #, o endereço do script (s) e o código secreto (c).
+// O que vem depois do # não é enviado ao GitHub.
+const h = new URLSearchParams(location.hash.slice(1));
+let acesso = h.get('s') && h.get('c') ? { s: h.get('s'), c: h.get('c') } : guarda.ler('bolao-acesso');
+const local = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
+const URLAPI = !acesso || !/^[\w-]+$/.test(acesso.s) ? null : local && acesso.s === 'local' ? '/exec' : 'https://script.google.com/macros/s/' + acesso.s + '/exec';
+if (URLAPI) guarda.gravar('bolao-acesso', acesso);
+
+const JOGOS = {
+  j7: { nome: 'Jogo de 7', max: 7, regra: 'Escolha as 7 dezenas do seu jogo. O número pequeno mostra em quantos jogos de 7 a dezena já está; variar ajuda o grupo a cobrir mais números.' },
+  d8: { nome: 'Jogo de 8', max: 1, regra: 'Escolha 1 dezena. As que já têm nome foram escolhidas por outra pessoa.' },
+  d9: { nome: 'Jogo de 9', max: 1, regra: 'Escolha 1 dezena. As que já têm nome foram escolhidas por outra pessoa.' }
+};
+let estado = null, eu = guarda.ler('bolao-eu'), alvo = null, aba = 'j7', ocupado = false, serie = 0;
+const rascunho = {}; // o que foi tocado e ainda não foi salvo
+
+async function pedir(corpo) {
+  const corte = new AbortController();
+  const t = setTimeout(() => corte.abort(), 30000);
+  try {
+    // Texto simples, para o navegador não exigir uma permissão extra que o Google não responde.
+    const r = await fetch(URLAPI, { method: 'POST', headers: { 'content-type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ codigo: acesso.c, ...corpo }), signal: corte.signal });
+    return await r.json();
+  } catch {
+    return { ok: false, tipo: 'rede', erro: 'Sem resposta do bolão. Confira a internet e tente de novo.' };
+  } finally { clearTimeout(t); }
+}
+
+const pessoa = () => eu && estado && estado.pessoas.find((p) => p.nome === eu.nome);
+const salvo = (campo) => { const p = pessoa(); const v = p && p[campo]; return v === null || v === undefined ? [] : [].concat(v); };
+const atual = (campo) => rascunho[campo] || salvo(campo);
+const mudou = (campo) => !!rascunho[campo] && rascunho[campo].join() !== salvo(campo).join();
+
+function bolas(lista, ouro) { const d = el('div', 'balls'); lista.forEach((n) => d.append(el('span', 'ball' + (ouro ? ' g' : ''), dd(n)))); return d; }
+
+function desenharGrupo() {
+  const ps = estado.pessoas, n = ps.length;
+  const conta = (c) => ps.filter((p) => p[c] !== null).length;
+  $('p7').textContent = conta('j7') + ' de ' + n;
+  $('p8').textContent = conta('d8') + ' de ' + n;
+  $('p9').textContent = conta('d9') + ' de ' + n;
+  $('prog').hidden = false;
+  for (const [id, campo] of [['g8', 'd8'], ['g9', 'd9']]) {
+    const c = $(id).querySelector('.donos');
+    const itens = ps.map((p) => [p[campo], p.nome]);
+    if (campo === 'd9') itens.push([estado.ultima9, 'Última']);
+    c.replaceChildren(...itens.map(([d, nome], i) => {
+      const l = el('div');
+      l.append(el('span', 'ball' + (d === null ? ' v' : i >= n ? ' g' : ''), d === null ? '?' : dd(d)), el('span', d === null ? 'vazio' : '', nome));
+      return l;
+    }));
+    $(id).hidden = false;
+  }
+  const linhas = ps.map((p) => {
+    const l = el('div', 'lin'), b = el('b', '', p.nome);
+    if (p.j7 && p.quando) b.append(el('small', '', 'último palpite: ' + new Date(p.quando).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })));
+    l.append(b, p.j7 ? bolas(p.j7) : el('span', 'vazio', 'Ainda não fez'));
+    return l;
+  });
+  estado.jogos7.forEach((j, i) => {
+    const l = el('div', 'lin');
+    l.append(el('b', '', 'Jogo ' + (n + 1 + i)), j ? bolas(j, true) : el('span', 'vazio', 'Será montado no final'));
+    linhas.push(l);
+  });
+  $('g7').querySelector('.lista').replaceChildren(...linhas);
+  $('g7').hidden = false;
+  $('atual').textContent = 'Atualizado às ' + new Date().toLocaleTimeString('pt-BR') + '. A página se atualiza sozinha.';
+}
+
+function desenharQuem() {
+  $('quem').hidden = !!pessoa();
+  if (pessoa()) return;
+  $('nomes').replaceChildren(...estado.pessoas.map((p) => {
+    const feitos = ['j7', 'd8', 'd9'].filter((c) => p[c] !== null).length;
+    const b = el('button', '', p.nome); b.type = 'button';
+    b.append(el('small', '', feitos === 3 ? 'Tudo feito' : feitos + ' de 3 palpites'));
+    b.onclick = () => abrirPin(p.nome);
+    return b;
+  }));
+}
+function abrirPin(nome) {
+  alvo = nome;
+  const novo = !estado.pessoas.find((p) => p.nome === nome).temPin;
+  $('fpin').hidden = false;
+  $('pinrot').textContent = novo ? nome + ', crie um PIN de 4 números' : 'PIN de ' + nome;
+  $('pin2l').hidden = !novo; $('pin2').required = novo;
+  $('pin').value = $('pin2').value = ''; $('pinmsg').textContent = '';
+  $('pin').focus();
+}
+
+// Os botões do volante são criados uma vez e só mudam de aparência, para o foco não se perder.
+const vol = Array.from({ length: 60 }, (_, i) => {
+  const b = el('button'), s = el('small'); b.type = 'button';
+  b.append(dd(i + 1), s); b.onclick = () => tocar(i + 1);
+  $('vol').append(b); return { b, s };
+});
+const segs = Object.keys(JOGOS).map((k) => {
+  const b = el('button', '', JOGOS[k].nome), s = el('small'); b.type = 'button'; b.append(s);
+  b.onclick = () => { aba = k; dizer(''); desenharMeu(); };
+  $('seg').append(b); return { k, b, s };
+});
+
+function desenharMeu() {
+  const p = pessoa();
+  $('meu').hidden = !p;
+  if (!p) return;
+  const J = JOGOS[aba], sel = atual(aba), travado = ocupado || !estado.aberto;
+  $('eu').textContent = p.nome;
+  segs.forEach(({ k, b, s }) => { b.setAttribute('aria-pressed', k === aba); s.textContent = mudou(k) ? 'Não salvo' : salvo(k).length ? 'Feito' : 'Falta'; });
+  $('regra').textContent = estado.aberto ? J.regra : 'Os palpites já foram encerrados.';
+  const outros = estado.pessoas.filter((x) => x.nome !== p.nome);
+  vol.forEach(({ b, s }, i) => {
+    const n = i + 1, on = sel.includes(n);
+    let nota = '', preso = false;
+    if (aba === 'j7') { const q = outros.filter((x) => x.j7 && x.j7.includes(n)).length; nota = q ? q + '×' : ''; preso = !on && sel.length >= J.max; }
+    else { const dono = outros.find((x) => x[aba] === n); if (dono) { nota = dono.nome; preso = !on; } }
+    s.textContent = nota; s.hidden = !nota;
+    b.setAttribute('aria-pressed', on);
+    b.disabled = travado || preso;
+  });
+  $('escolha').textContent = J.max > 1 ? sel.length + ' de ' + J.max + (sel.length ? ': ' + sel.map(dd).join(' ') : '') : sel.length ? 'Sua dezena: ' + dd(sel[0]) : 'Nenhuma dezena escolhida';
+  $('salvar').disabled = travado || !mudou(aba) || (sel.length !== J.max && sel.length !== 0);
+  $('salvar').textContent = ocupado ? 'Salvando…' : sel.length || !salvo(aba).length ? 'Salvar' : 'Apagar palpite';
+  $('limpar').disabled = travado || !sel.length;
+}
+function desenhar() { $('aviso').hidden = true; desenharGrupo(); desenharQuem(); desenharMeu(); }
+function dizer(t, ruim) { $('msg').textContent = t; $('msg').className = 'msg ' + (ruim ? 'bad' : 'ok'); }
+
+function tocar(n) {
+  const sel = atual(aba);
+  rascunho[aba] = sel.includes(n) ? sel.filter((x) => x !== n) : JOGOS[aba].max === 1 ? [n] : [...sel, n].sort((a, b) => a - b);
+  dizer(''); desenharMeu();
+}
+$('limpar').onclick = () => { rascunho[aba] = []; dizer(''); desenharMeu(); };
+
+$('salvar').onclick = async () => {
+  const campo = aba, sel = atual(campo);
+  ocupado = true; serie++; dizer(''); desenharMeu();
+  const r = await pedir({ acao: 'salvar', nome: eu.nome, pin: eu.pin, campo, valor: !sel.length ? null : campo === 'j7' ? sel : sel[0] });
+  ocupado = false; serie++;
+  if (r.estado) estado = r.estado;
+  // Apaga o rascunho se salvou, ou se outra pessoa pegou a dezena antes.
+  if (r.ok || (campo !== 'j7' && estado.pessoas.some((p) => p.nome !== eu.nome && p[campo] === sel[0]))) delete rascunho[campo];
+  if (!r.ok && r.tipo === 'pin') { sair(); $('pinmsg').textContent = r.erro; return; }
+  desenhar();
+  if (!r.ok) return dizer(r.erro, true);
+  const falta = Object.keys(JOGOS).filter((k) => !salvo(k).length).map((k) => JOGOS[k].nome.toLowerCase());
+  dizer((sel.length ? 'Salvo.' : 'Palpite apagado.') + (falta.length ? ' Ainda falta: ' + falta.join(' e ') + '.' : ' Seus 3 palpites estão feitos.'));
+};
+
+$('fpin').onsubmit = async (e) => {
+  e.preventDefault();
+  const pin = $('pin').value, nome = alvo;
+  if (!/^\d{4}$/.test(pin)) { $('pinmsg').textContent = 'O PIN precisa ter 4 números.'; return; }
+  if (!$('pin2l').hidden && pin !== $('pin2').value) { $('pinmsg').textContent = 'Os dois PINs estão diferentes.'; return; }
+  $('entrar').disabled = true; $('entrar').textContent = 'Entrando…'; $('pinmsg').textContent = '';
+  serie++;
+  const r = await pedir({ acao: 'entrar', nome, pin });
+  serie++;
+  $('entrar').disabled = false; $('entrar').textContent = 'Entrar';
+  if (r.estado) estado = r.estado;
+  if (!r.ok) { if (r.estado) abrirPin(nome); $('pinmsg').textContent = r.erro; return; }
+  eu = { nome, pin }; guarda.gravar('bolao-eu', eu);
+  $('fpin').hidden = true;
+  aba = Object.keys(JOGOS).find((k) => !salvo(k).length) || 'j7';
+  desenhar();
+};
+function sair() {
+  eu = null; guarda.gravar('bolao-eu', null);
+  Object.keys(rascunho).forEach((k) => delete rascunho[k]);
+  $('fpin').hidden = true; $('pinmsg').textContent = ''; dizer(''); desenhar();
+}
+$('sair').onclick = sair;
+
+function avisar(t, repetir) { $('aviso').hidden = false; $('avisotxt').textContent = t; $('denovo').hidden = !repetir; }
+async function atualizar() {
+  if (ocupado) return;
+  const minha = ++serie;
+  const r = await pedir({ acao: 'estado' });
+  if (minha !== serie) return; // uma resposta mais nova já chegou
+  if (r.ok) { estado = r.estado; desenhar(); }
+  else if (r.tipo === 'codigo' || !estado) avisar(r.erro, r.tipo !== 'codigo');
+  else $('atual').textContent = 'Sem conexão com o bolão. Os palpites mostrados podem estar desatualizados.';
+}
+$('denovo').onclick = () => { avisar('Carregando o bolão…'); atualizar(); };
+addEventListener('hashchange', () => location.reload());
+
+if (!URLAPI) avisar('Abra o bolão pelo link que foi enviado no grupo.');
+else {
+  atualizar();
+  setInterval(() => { if (!document.hidden) atualizar(); }, 15000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) atualizar(); });
+}
+})();
+</script>
+</body>
+</html>

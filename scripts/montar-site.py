@@ -126,6 +126,7 @@ def main():
             .replace("__VERSAO__", versao).replace("__TOTAL__", str(len(concursos))))
 
     (saida / "index.html").write_text(html, encoding="utf-8")
+    (saida / "bolao.html").write_text((SRC / "bolao.html").read_text(encoding="utf-8"), encoding="utf-8")
     (saida / "sw.js").write_text(sw.replace("__VERSAO__", versao), encoding="utf-8")
     (saida / "manifest.webmanifest").write_text((SRC / "manifest.webmanifest").read_text(encoding="utf-8"), encoding="utf-8")
     (saida / "icone.svg").write_text((SRC / "icone.svg").read_text(encoding="utf-8"), encoding="utf-8")
