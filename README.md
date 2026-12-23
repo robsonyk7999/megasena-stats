@@ -15,12 +15,39 @@ Abra o endereço acima e:
 
 Depois de aberto uma vez com internet, o painel funciona offline.
 
+## Bolão da Virada
+
+A página `bolao.html` reúne os palpites de um grupo de 8 pessoas: um jogo de 7 dezenas por pessoa, uma dezena de cada um para o jogo de 8 e outra para o jogo de 9. Os palpites ficam numa planilha Google de quem organiza, e o script da planilha impede que duas pessoas escolham a mesma dezena no mesmo jogo.
+
+Este repositório é público, então nomes, palpites e o endereço da planilha **não** ficam nele. O endereço e um código secreto vão só no link do grupo, depois do `#`. Quem tem o link vê os palpites; para alterar, é preciso o PIN da pessoa.
+
+Para configurar, uma vez só:
+
+1. Crie uma planilha em <https://sheets.new> e abra **Extensões** › **Apps Script**.
+2. Apague o que estiver no editor, cole o conteúdo de `apps-script/Codigo.gs` e salve.
+3. Recarregue a planilha. No menu **Bolão**, escolha **1. Preparar planilha**, autorize o acesso e digite os 8 nomes. Se nada acontecer depois de autorizar, escolha o item de novo.
+4. No Apps Script, **Implantar** › **Nova implantação** › **App da Web**. Em **Executar como**, escolha *Eu*; em **Quem pode acessar**, *Qualquer pessoa*. Copie a URL que termina em `/exec`.
+5. Na planilha, **Bolão** › **2. Gerar link do grupo** e cole a URL. O link também fica na aba `Config`.
+
+No dia a dia, pela planilha:
+
+- **PIN esquecido:** apague a célula do PIN da pessoa na aba `Palpites`.
+- **Encerrar os palpites:** troque `SIM` por `NÃO` na aba `Config`.
+- **Jogos completados no final:** preencha a aba `Complemento`; eles aparecem na página para todos.
+
+Os nomes dos menus do Google podem variar um pouco. Ao mudar o `Codigo.gs`, publique em **Implantar** › **Gerenciar implantações** › editar › **Nova versão**, para o link continuar o mesmo.
+
+Para ver a página no computador com um bolão de mentira: `node testes/planilha-falsa.js _site`.
+
 ## Como está organizado
 
 | Caminho | O que é |
 |---|---|
 | `dados/concursos.json` | Resultados oficiais, um concurso por linha (concurso, data e dezenas) |
 | `src/painel.html` | Modelo do painel: gráficos, filtros e abas, em HTML, CSS e JavaScript sem bibliotecas |
+| `src/bolao.html` | Página do bolão, onde o grupo faz os palpites |
+| `apps-script/Codigo.gs` | Script que vai na planilha Google: guarda os palpites e confere as regras |
+| `testes/` | Testes das regras do bolão, com uma planilha de mentira |
 | `src/manifest.webmanifest` | Nome, cores e ícones do app no celular |
 | `src/sw.js` | Guarda o painel no celular para uso offline |
 | `src/icone.svg` | Desenho do ícone |

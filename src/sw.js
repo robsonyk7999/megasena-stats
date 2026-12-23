@@ -30,6 +30,8 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  // O bolão só faz sentido com internet, e não pode ocupar o lugar do painel na cópia guardada.
+  if (new URL(req.url).pathname.endsWith('/bolao.html')) return;
   if (req.mode === 'navigate') {
     e.respondWith(
       fetch(req)

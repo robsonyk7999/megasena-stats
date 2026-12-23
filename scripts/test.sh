@@ -11,7 +11,7 @@ echo "1. Montando o site (também confere os dados dos concursos)"
 python3 scripts/montar-site.py "$SAIDA"
 
 echo "2. Conferindo os arquivos gerados"
-for f in index.html sw.js manifest.webmanifest icone.svg icone-180.png icone-192.png icone-512.png icone-maskable-512.png; do
+for f in index.html bolao.html sw.js manifest.webmanifest icone.svg icone-180.png icone-192.png icone-512.png icone-maskable-512.png; do
   [ -s "$SAIDA/$f" ] || { echo "ERRO: faltou $f"; exit 1; }
 done
 
@@ -39,7 +39,11 @@ if command -v node >/dev/null 2>&1; then
   python3 -c "import sys;t=open(sys.argv[1],encoding='utf-8').read();open(sys.argv[2],'w',encoding='utf-8').write(t.split('<script>')[2].split('</script>')[0])" "$SAIDA/index.html" "$SAIDA/painel.js"
   node --check "$SAIDA/painel.js"
   node --check "$SAIDA/sw.js"
+  python3 -c "import sys;t=open(sys.argv[1],encoding='utf-8').read();open(sys.argv[2],'w',encoding='utf-8').write(t.split('<script>')[1].split('</script>')[0])" "$SAIDA/bolao.html" "$SAIDA/bolao.js"
+  node --check "$SAIDA/bolao.js"
   echo "   JavaScript OK"
+  echo "5. Testando as regras do bolão"
+  node testes/bolao.test.js
 else
   echo "   node não instalado: sintaxe do JavaScript não conferida"
 fi
