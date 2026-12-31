@@ -5,8 +5,8 @@ const path = require('path');
 const vm = require('vm');
 const crypto = require('crypto');
 
-function novaAba() {
-  const cel = [];
+function novaAba(nome) {
+  const cel = [], cores = {};
   const ler = (r, c) => (cel[r] && cel[r][c] !== undefined ? cel[r][c] : '');
   const gravar = (r, c, v) => { (cel[r] = cel[r] || [])[c] = v; };
   return {
@@ -20,10 +20,17 @@ function novaAba() {
           m.forEach((l, i) => l.forEach((v, j) => gravar(r + i, c + j, v)));
         },
         setNumberFormat() {},
+        getSheet: () => ({ getName: () => nome }),
+        setBackground() {},
+        setBackgrounds: (m) => {
+          if (m.length !== nr || m.some((l) => l.length !== nc)) throw new Error('tamanho do intervalo não bate');
+          m.forEach((l, i) => l.forEach((v, j) => { cores[(r + i) + ',' + (c + j)] = v; }));
+        },
       };
     },
     appendRow: (l) => { const r = Math.max(cel.length, 1); l.forEach((v, j) => gravar(r, j + 1, v)); },
     setFrozenRows() {},
+    cor: (r, c) => cores[r + ',' + c] || null,
     linhas: () => cel.length - 1,
   };
 }
@@ -33,7 +40,7 @@ function criar() {
   const ctx = {
     console: { error() {} }, Date,
     SpreadsheetApp: {
-      getActiveSpreadsheet: () => ({ getSheetByName: (n) => abas[n] || null, insertSheet: (n) => (abas[n] = novaAba()) }),
+      getActiveSpreadsheet: () => ({ getSheetByName: (n) => abas[n] || null, insertSheet: (n) => (abas[n] = novaAba(n)) }),
       flush() {},
     },
     PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => props[k] || null, setProperty: (k, v) => { props[k] = v; } }) },
@@ -58,12 +65,22 @@ function criar() {
 module.exports = { criar };
 
 // "node testes/planilha-falsa.js _site" abre o site com um bolão de mentira, para ver a página.
+// Com 6 dezenas no fim ("... _site 1,2,3,4,5,6"), mostra o bolão completo já com o resultado.
 if (require.main === module) {
   const http = require('http');
   const site = path.resolve(process.argv[2] || '_site');
   const b = criar();
   // `Date` do contexto precisa ser a mesma do Codigo.gs; os nomes aqui são inventados.
   b.ctx.criarAbas('Ana, Bruno, Carla, Davi, Elisa, Fabio, Gina, Hugo');
+  if (process.argv[3]) {
+    const P = b.abas.Palpites, passo = (i, k) => ((i * 7 + k * 8) % 60) + 1;
+    for (let i = 0; i < 8; i++) P.getRange(i + 2, 3, 1, 9).setValues([[i * 7 + 1, i * 7 + 2, ...[0, 1, 2, 3, 4, 5, 6].map((k) => passo(i, k)).sort((x, y) => x - y)]]);
+    b.abas.Complemento.getRange(2, 2).setValue(60);
+    for (let i = 8; i < 14; i++) b.abas.Complemento.getRange(i - 5, 2, 1, 7).setValues([[0, 1, 2, 3, 4, 5, 6].map((k) => passo(i, k)).sort((x, y) => x - y)]);
+    b.abas.Config.getRange(1, 2).setValue('NÃO');
+    b.ctx.criarResultado();
+    b.abas.Resultado.getRange(2, 2, 1, 6).setValues([process.argv[3].split(',').map(Number)]);
+  }
   const tipos = { '.html': 'text/html', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
   http.createServer((req, res) => {
     if (req.method === 'POST' && req.url === '/exec') {

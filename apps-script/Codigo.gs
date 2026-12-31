@@ -10,6 +10,8 @@ var ABA_PALPITES = 'Palpites';
 var ABA_COMPLEMENTO = 'Complemento';
 var ABA_CONFIG = 'Config';
 var ABA_HISTORICO = 'Histórico';
+var ABA_RESULTADO = 'Resultado';
+var OURO = '#f6c744';
 var PAGINA = 'https://robsonyk7999.github.io/megasena-stats/bolao.html';
 var PESSOAS = 8;
 var MAX_ERROS_PIN = 5;
@@ -25,6 +27,7 @@ function onOpen() {
   SpreadsheetApp.getUi().createMenu('Bolão')
     .addItem('1. Preparar planilha', 'prepararPlanilha')
     .addItem('2. Gerar link do grupo', 'gerarLink')
+    .addItem('3. Criar aba Resultado', 'prepararResultado')
     .addToUi();
 }
 
@@ -88,6 +91,96 @@ function gerarLink() {
   var link = PAGINA + '#s=' + m[1] + '&c=' + codigo;
   SpreadsheetApp.getActiveSpreadsheet().getSheetByName(ABA_CONFIG).getRange(2, 2).setValue(link);
   ui.alert('Link do grupo', 'Mande este link aos participantes. Ele também ficou na aba Config.\n\n' + link, ui.ButtonSet.OK);
+}
+
+// ---------- resultado do sorteio ----------
+
+function prepararResultado() {
+  var erro = criarResultado();
+  SpreadsheetApp.getUi().alert(erro || 'Aba Resultado pronta. Depois do sorteio, digite as 6 dezenas nas células amarelas.');
+}
+
+/** Cria a aba Resultado, sem mexer nas outras. Se ela já existe, só refaz a conta. */
+function criarResultado() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (!ss.getSheetByName(ABA_PALPITES)) return 'Rode antes o item 1. Preparar planilha.';
+  if (!ss.getSheetByName(ABA_RESULTADO)) {
+    var aba = ss.insertSheet(ABA_RESULTADO);
+    aba.getRange(1, 1, 2, 7).setValues([['', '1ª', '2ª', '3ª', '4ª', '5ª', '6ª'], ['Dezenas sorteadas', '', '', '', '', '', '']]);
+    aba.getRange(2, 2, 1, 6).setBackground('#fff2cc');
+  }
+  atualizarResultado();
+  return '';
+}
+
+/** O Google chama esta função sozinho a cada mudança feita à mão na planilha. */
+function onEdit(e) {
+  if (e.range.getSheet().getName() === ABA_RESULTADO) atualizarResultado();
+}
+
+/** Diz o que falta corrigir nas dezenas sorteadas, ou '' se estão certas. */
+function problemaNoSorteio(celulas) {
+  var cheias = celulas.filter(function (v) { return v !== ''; });
+  if (!cheias.length) return 'Digite as 6 dezenas sorteadas.';
+  if (!cheias.every(dezena)) return 'Corrija: só valem números inteiros de 1 a 60.';
+  if (cheias.some(function (v, i) { return cheias.indexOf(v) !== i; })) return 'Corrija: há dezena repetida.';
+  if (cheias.length < 6) return 'Faltam ' + (6 - cheias.length) + ' de 6 dezenas.';
+  return '';
+}
+
+/** Refaz a tabela de prêmios e as cores. Nas abas Palpites e Complemento muda só a cor, nunca o valor. */
+function atualizarResultado() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var aba = ss.getSheetByName(ABA_RESULTADO);
+  var problema = problemaNoSorteio(aba.getRange(2, 2, 1, 6).getValues()[0]);
+  var res = lerEstado().resultado;
+  var linhas = [['Situação', problema || 'Tudo certo. O resultado já aparece na página.', '', '', ''], ['', '', '', '', ''],
+    ['Jogo', 'Acertos', 'Senas', 'Quinas', 'Quadras']];
+  var cores = [null, null, null];
+  for (var i = 0; i < 16; i++) {
+    var j = res && res.jogos[i];
+    linhas.push(!j ? ['', '', '', '', ''] : j.acertos === null ? [j.nome, 'incompleto', '', '', ''] : [j.nome, j.acertos, j.senas, j.quinas, j.quadras]);
+    cores.push(j && j.acertos >= 4 ? OURO : null);
+  }
+  linhas.push(res ? ['Total de prêmios', '', res.senas, res.quinas, res.quadras] : ['', '', '', '', '']);
+  cores.push(null);
+  var faixa = aba.getRange(4, 1, linhas.length, 5);
+  faixa.setValues(linhas);
+  faixa.setBackgrounds(cores.map(function (c) { return [c, c, c, c, c]; }));
+
+  [[ABA_PALPITES, 2, COL.d8, PESSOAS, 9], [ABA_COMPLEMENTO, 2, 2, 15 - PESSOAS, 7]].forEach(function (a) {
+    var r = ss.getSheetByName(a[0]).getRange(a[1], a[2], a[3], a[4]);
+    r.setBackgrounds(r.getValues().map(function (l) {
+      return l.map(function (v) { return res && res.dezenas.indexOf(v) >= 0 ? OURO : null; });
+    }));
+  });
+}
+
+/** Quantos grupos de k cabem em n. */
+function combina(n, k) {
+  if (k > n) return 0;
+  var r = 1;
+  for (var i = 1; i <= k; i++) r = r * (n - k + i) / i;
+  return r;
+}
+
+/** Uma aposta de 7, 8 ou 9 dezenas vale por várias de 6, e cada uma delas pode ganhar. */
+function premiar(nome, dezenas, sorteadas) {
+  if (!dezenas) return { nome: nome, acertos: null, senas: 0, quinas: 0, quadras: 0 };
+  var h = dezenas.filter(function (d) { return sorteadas.indexOf(d) >= 0; }).length;
+  var resto = dezenas.length - h;
+  return { nome: nome, acertos: h, senas: combina(h, 6), quinas: combina(h, 5) * resto, quadras: combina(h, 4) * combina(resto, 2) };
+}
+
+/** Ordem dos jogos: 14 de 7 dezenas, depois o de 8 e o de 9. */
+function calcularResultado(estado, sorteadas) {
+  var ps = estado.pessoas;
+  var jogos = ps.map(function (p) { return premiar(p.nome, p.j7, sorteadas); });
+  estado.jogos7.forEach(function (j, i) { jogos.push(premiar('Jogo ' + (PESSOAS + 1 + i), j, sorteadas)); });
+  jogos.push(premiar('Jogo de 8 dezenas', jogo(ps.map(function (p) { return p.d8; }), 8), sorteadas));
+  jogos.push(premiar('Jogo de 9 dezenas', jogo(ps.map(function (p) { return p.d9; }).concat(estado.ultima9), 9), sorteadas));
+  var soma = function (c) { return jogos.reduce(function (t, j) { return t + j[c]; }, 0); };
+  return { dezenas: sorteadas, jogos: jogos, senas: soma('senas'), quinas: soma('quinas'), quadras: soma('quadras') };
 }
 
 // ---------- atendimento da página ----------
@@ -159,12 +252,17 @@ function lerEstado() {
     };
   });
   var comp = ss.getSheetByName(ABA_COMPLEMENTO).getRange(2, 2, 15 - PESSOAS, 7).getValues();
-  return {
+  var estado = {
     pessoas: pessoas,
     ultima9: dezena(comp[0][0]) ? comp[0][0] : null,
     jogos7: comp.slice(1).map(function (l) { return jogo(l, 7); }),
-    aberto: estaAberto()
+    aberto: estaAberto(),
+    resultado: null
   };
+  var aba = ss.getSheetByName(ABA_RESULTADO);
+  var sorteadas = aba && jogo(aba.getRange(2, 2, 1, 6).getValues()[0], 6);
+  if (sorteadas) estado.resultado = calcularResultado(estado, sorteadas);
+  return estado;
 }
 
 function estaAberto() {

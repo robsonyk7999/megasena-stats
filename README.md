@@ -34,10 +34,11 @@ No dia a dia, pela planilha:
 - **PIN esquecido:** apague a célula do PIN da pessoa na aba `Palpites`.
 - **Encerrar os palpites:** troque `SIM` por `NÃO` na aba `Config`.
 - **Jogos completados no final:** preencha a aba `Complemento`; eles aparecem na página para todos.
+- **Resultado do sorteio:** no menu **Bolão**, escolha **3. Criar aba Resultado** (uma vez só) e digite as 6 dezenas. A página passa a destacar as dezenas sorteadas e os jogos premiados, com a quantidade de senas, quinas e quadras. Apagar as dezenas desfaz.
 
 Os nomes dos menus do Google podem variar um pouco. Ao mudar o `Codigo.gs`, publique em **Implantar** › **Gerenciar implantações** › editar › **Nova versão**, para o link continuar o mesmo.
 
-Para ver a página no computador com um bolão de mentira: `node testes/planilha-falsa.js _site`.
+Para ver a página no computador com um bolão de mentira: `node testes/planilha-falsa.js _site`. Para ver já com um resultado, acrescente 6 dezenas: `node testes/planilha-falsa.js _site 1,9,17,25,33,60`.
 
 ## Como está organizado
 
