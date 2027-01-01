@@ -91,6 +91,52 @@ const testes = {
     assert.strictEqual(e.jogos7.length, 6);
     assert.deepStrictEqual(e.jogos7[5], [1, 2, 3, 4, 5, 6, 7]);
   },
+  'conta os prêmios de cada tamanho de aposta'() {
+    const { premiar } = criar().ctx;
+    const esperado = { 7: [[0, 0, 3], [0, 2, 5], [1, 6, 0]], 8: [[0, 0, 6], [0, 3, 15], [1, 12, 15]], 9: [[0, 0, 10], [0, 4, 30], [1, 18, 45]] };
+    for (const k of [7, 8, 9]) {
+      const aposta = Array.from({ length: k }, (_, i) => i + 1);
+      for (let h = 0; h <= 6; h++) {
+        const sorteio = [...aposta.slice(0, h), ...[50, 51, 52, 53, 54, 55].slice(h)];
+        const r = premiar('x', aposta, sorteio);
+        assert.strictEqual(r.acertos, h);
+        assert.deepStrictEqual([r.senas, r.quinas, r.quadras], h < 4 ? [0, 0, 0] : esperado[k][h - 4]);
+      }
+    }
+  },
+  'aba Resultado: só publica com 6 dezenas certas e não muda palpites'() {
+    const b = pronto();
+    assert.strictEqual(b.pedir({ acao: 'estado' }).estado.resultado, null, 'sem a aba, nada muda');
+    NOMES.forEach((n, i) => {
+      b.salvar(n, 'd8', i + 1); b.salvar(n, 'd9', i + 11);
+      b.salvar(n, 'j7', [0, 1, 2, 3, 4, 5, 6].map((k) => i * 7 + k + 1));
+    });
+    b.abas.Complemento.getRange(2, 2).setValue(60);
+    const foto = () => JSON.stringify([b.abas.Palpites.getRange(1, 1, 9, 12).getValues(), b.abas.Complemento.getRange(1, 1, 8, 8).getValues()]);
+    const antes = foto();
+    assert.strictEqual(b.ctx.criarResultado(), '');
+    const R = b.abas.Resultado;
+    const digitar = (l) => { R.getRange(2, 2, 1, 6).setValues([l]); b.ctx.onEdit({ range: R.getRange(2, 2) }); return b.pedir({ acao: 'estado' }).estado.resultado; };
+    for (const [l, msg] of [[['', '', '', '', '', ''], /Digite/], [[1, 2, 3, '', '', ''], /Faltam 3/], [[1, 1, 2, 3, 4, 5], /repetida/], [[1, 2, 3, 4, 5, 61], /1 a 60/], [[1, 2, 3, 4, 5, 'x'], /1 a 60/]]) {
+      assert.strictEqual(digitar(l), null);
+      assert.match(R.getRange(4, 2).getValue(), msg);
+      assert.strictEqual(b.abas.Palpites.cor(2, 5), null);
+    }
+    const r = digitar([5, 60, 1, 2, 3, 4]);
+    assert.deepStrictEqual(r.dezenas, [1, 2, 3, 4, 5, 60]);
+    assert.strictEqual(r.jogos.length, 16);
+    assert.deepStrictEqual(r.jogos[0], { nome: 'Ana', acertos: 5, senas: 0, quinas: 2, quadras: 5 });
+    assert.strictEqual(r.jogos[8].acertos, null, 'jogo ainda não preenchido');
+    assert.strictEqual(r.jogos[14].acertos, 5);
+    assert.strictEqual(r.jogos[15].acertos, 1);
+    assert.deepStrictEqual([r.senas, r.quinas, r.quadras], [0, 5, 20]);
+    assert(b.abas.Palpites.cor(2, 5) && !b.abas.Palpites.cor(2, 10) && b.abas.Complemento.cor(2, 2));
+    assert.deepStrictEqual(R.getRange(23, 1, 1, 5).getValues()[0], ['Total de prêmios', '', 0, 5, 20]);
+    assert.strictEqual(foto(), antes, 'nenhum palpite pode mudar');
+    digitar(['', '', '', '', '', '']);
+    assert.strictEqual(b.abas.Palpites.cor(2, 5), null);
+    assert.strictEqual(R.getRange(23, 1).getValue(), '');
+  },
 };
 
 for (const [nome, t] of Object.entries(testes)) { t(); console.log('   ok: ' + nome); }

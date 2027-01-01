@@ -73,6 +73,21 @@ input{width:9ch;min-height:48px;padding:6px 10px;font-size:20px;letter-spacing:.
 .balls{display:flex;flex-wrap:wrap;gap:6px}
 .ball{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--band2);color:#fff;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
 .ball.g{background:var(--gold);color:#3a2c00}
+.ball.sim{background:var(--gold);color:#2b2000;font-weight:800;box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--gold)}
+.ball.nao{background:var(--wash);color:var(--ink);font-weight:600;border:1px solid var(--axis)}
+.res .balls{display:grid;grid-template-columns:repeat(6,minmax(0,46px));gap:12px;margin:16px 4px}
+.res .ball{width:100%;height:auto;aspect-ratio:1;font-size:18px}
+.tot{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:4px 0 12px}
+.tot div{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.tot div.tem{border:2px solid var(--gold)}
+.tot b{display:block;font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}
+.tot span{font-size:14px;color:var(--ink2)}
+.conf .balls,.conf .donos{gap:10px}
+.conf .lin{padding:12px 10px;row-gap:10px}
+.lin.premio{border:2px solid var(--gold);border-radius:10px;margin:6px 0}
+.card.premio{border:2px solid var(--gold)}
+.tag{display:inline-block;margin-top:4px;padding:2px 9px;border-radius:12px;background:var(--gold);color:#2b2000;font-size:13px;font-weight:700}
+.ac{margin-top:4px;font-size:14px;color:var(--ink2)}
 .vazio{color:var(--ink2);font-size:14px}
 .donos{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px 12px;margin-top:12px}
 .donos div{display:flex;align-items:center;gap:8px}
@@ -88,7 +103,7 @@ a{color:inherit}
 <body>
 <header><div class="wrap">
 <h1>Bolão da Mega da Virada</h1>
-<p>Cada pessoa faz um jogo de 7 dezenas e escolhe uma dezena para o jogo de 8 e outra para o jogo de 9.</p>
+<p id="intro">Cada pessoa faz um jogo de 7 dezenas e escolhe uma dezena para o jogo de 8 e outra para o jogo de 9.</p>
 <div class="prog" id="prog" hidden>
 <div><b id="p7"></b><span>jogos de 7 feitos</span></div>
 <div><b id="p8"></b><span>dezenas no jogo de 8</span></div>
@@ -98,6 +113,14 @@ a{color:inherit}
 
 <main class="wrap">
 <section class="card" id="aviso"><p id="avisotxt" role="status">Carregando o bolão…</p><button class="bt" id="denovo" type="button" hidden style="margin-top:12px">Tentar de novo</button></section>
+
+<section class="card res" id="res" hidden>
+<h2>Resultado do sorteio</h2>
+<div id="sorteadas"></div>
+<div class="tot" id="tot"></div>
+<p id="resumo" role="status"></p>
+<p class="sub">Uma aposta de 7, 8 ou 9 dezenas pode ganhar mais de um prêmio. A conferência oficial é a dos comprovantes, pela Caixa.</p>
+</section>
 
 <section class="card" id="quem" hidden>
 <h2>Quem é você?</h2>
@@ -119,8 +142,8 @@ a{color:inherit}
 <div class="acoes"><p id="escolha"></p><button class="bt" id="limpar" type="button">Limpar</button><button class="bt p" id="salvar" type="button">Salvar</button><p class="msg" id="msg" role="status" style="flex-basis:100%"></p></div>
 </section>
 
-<section class="card" id="g8" hidden><h2>Jogo de 8 dezenas</h2><p class="sub">Uma dezena por pessoa.</p><div class="donos"></div></section>
-<section class="card" id="g9" hidden><h2>Jogo de 9 dezenas</h2><p class="sub">Uma dezena por pessoa. A última é escolhida depois que todos terminarem.</p><div class="donos"></div></section>
+<section class="card" id="g8" hidden><h2>Jogo de 8 dezenas</h2><p class="sub">Uma dezena por pessoa.</p><div class="ac"></div><div class="donos"></div></section>
+<section class="card" id="g9" hidden><h2>Jogo de 9 dezenas</h2><p class="sub">Uma dezena por pessoa. A última é escolhida depois que todos terminarem.</p><div class="ac"></div><div class="donos"></div></section>
 <section class="card" id="g7" hidden><h2>14 jogos de 7 dezenas</h2><p class="sub">Um por pessoa. Os outros 6 são montados depois, a partir dos palpites do grupo.</p><div class="lista"></div></section>
 </main>
 
@@ -170,7 +193,35 @@ const salvo = (campo) => { const p = pessoa(); const v = p && p[campo]; return v
 const atual = (campo) => rascunho[campo] || salvo(campo);
 const mudou = (campo) => !!rascunho[campo] && rascunho[campo].join() !== salvo(campo).join();
 
-function bolas(lista, ouro) { const d = el('div', 'balls'); lista.forEach((n) => d.append(el('span', 'ball' + (ouro ? ' g' : ''), dd(n)))); return d; }
+const plural = (n, um, varios) => n + ' ' + (n === 1 ? um : varios);
+const res = () => estado.resultado || null;
+// Depois do sorteio, a cor passa a dizer só se a dezena saiu ou não.
+function bola(n, ouro) {
+  const r = res(), saiu = r && r.dezenas.includes(n);
+  const b = el('span', 'ball' + (r ? (saiu ? ' sim' : ' nao') : ouro ? ' g' : ''), dd(n));
+  if (saiu) { b.setAttribute('role', 'img'); b.setAttribute('aria-label', dd(n) + ', sorteada'); }
+  return b;
+}
+function bolas(lista, ouro) { const d = el('div', 'balls'); lista.forEach((n) => d.append(bola(n, ouro))); return d; }
+const premiado = (j) => !!j && j.acertos >= 4;
+const premios = (j) => [[j.senas, 'sena', 'senas'], [j.quinas, 'quina', 'quinas'], [j.quadras, 'quadra', 'quadras']].filter((x) => x[0]).map((x) => plural(...x)).join(' + ');
+const acertos = (j) => j.acertos === null ? 'Jogo incompleto' : plural(j.acertos, 'acerto', 'acertos');
+
+function desenharResultado() {
+  const r = res();
+  $('res').hidden = !r;
+  ['g7', 'g8', 'g9'].forEach((id) => $(id).classList.toggle('conf', !!r));
+  $('intro').textContent = r ? 'As dezenas sorteadas estão em dourado nos nossos 16 jogos.' : 'Cada pessoa faz um jogo de 7 dezenas e escolhe uma dezena para o jogo de 8 e outra para o jogo de 9.';
+  if (!r) return;
+  $('sorteadas').replaceChildren(bolas(r.dezenas));
+  $('tot').replaceChildren(...[[r.senas, 'sena', 'senas'], [r.quinas, 'quina', 'quinas'], [r.quadras, 'quadra', 'quadras']].map(([n, um, varios]) => {
+    const d = el('div', n ? 'tem' : ''); d.append(el('b', '', String(n)), el('span', '', n === 1 ? um : varios)); return d;
+  }));
+  const g = r.jogos.filter(premiado);
+  $('resumo').textContent = g.length
+    ? plural(g.length, 'jogo premiado', 'jogos premiados') + ': ' + g.map((j) => j.nome + ' (' + premios(j) + ')').join('; ') + '.'
+    : 'Nenhum jogo premiado. O melhor teve ' + plural(Math.max(0, ...r.jogos.map((j) => j.acertos || 0)), 'acerto', 'acertos') + '.';
+}
 
 function desenharGrupo() {
   const ps = estado.pessoas, n = ps.length;
@@ -178,21 +229,26 @@ function desenharGrupo() {
   $('p7').textContent = conta('j7') + ' de ' + n;
   $('p8').textContent = conta('d8') + ' de ' + n;
   $('p9').textContent = conta('d9') + ' de ' + n;
-  $('prog').hidden = false;
-  for (const [id, campo] of [['g8', 'd8'], ['g9', 'd9']]) {
+  const r = res();
+  $('prog').hidden = !!r;
+  desenharResultado();
+  for (const [id, campo, pos] of [['g8', 'd8', 14], ['g9', 'd9', 15]]) {
+    const jg = r && r.jogos[pos], ac = $(id).querySelector('.ac');
+    $(id).classList.toggle('premio', premiado(jg));
+    ac.replaceChildren(...(jg ? [acertos(jg) + ' ', ...(premiado(jg) ? [el('span', 'tag', premios(jg))] : [])] : []));
     const c = $(id).querySelector('.donos');
     const itens = ps.map((p) => [p[campo], p.nome]);
     if (campo === 'd9') itens.push([estado.ultima9, 'Última']);
     c.replaceChildren(...itens.map(([d, nome], i) => {
       const l = el('div');
-      l.append(el('span', 'ball' + (d === null ? ' v' : i >= n ? ' g' : ''), d === null ? '?' : dd(d)), el('span', d === null ? 'vazio' : '', nome));
+      l.append(d === null ? el('span', 'ball v', '?') : bola(d, i >= n), el('span', d === null ? 'vazio' : '', nome));
       return l;
     }));
     $(id).hidden = false;
   }
   const linhas = ps.map((p) => {
     const l = el('div', 'lin'), b = el('b', '', p.nome);
-    if (p.j7 && p.quando) b.append(el('small', '', 'último palpite: ' + new Date(p.quando).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })));
+    if (p.j7 && p.quando && !r) b.append(el('small', '', 'último palpite: ' + new Date(p.quando).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })));
     l.append(b, p.j7 ? bolas(p.j7) : el('span', 'vazio', 'Ainda não fez'));
     return l;
   });
@@ -201,14 +257,19 @@ function desenharGrupo() {
     l.append(el('b', '', 'Jogo ' + (n + 1 + i)), j ? bolas(j, true) : el('span', 'vazio', 'Será montado no final'));
     linhas.push(l);
   });
+  if (r) linhas.forEach((l, i) => {
+    const jg = r.jogos[i], b = l.firstChild;
+    b.append(el('small', '', acertos(jg)));
+    if (premiado(jg)) { l.classList.add('premio'); b.append(el('span', 'tag', premios(jg))); }
+  });
   $('g7').querySelector('.lista').replaceChildren(...linhas);
   $('g7').hidden = false;
   $('atual').textContent = 'Atualizado às ' + new Date().toLocaleTimeString('pt-BR') + '. A página se atualiza sozinha.';
 }
 
 function desenharQuem() {
-  $('quem').hidden = !!pessoa();
-  if (pessoa()) return;
+  $('quem').hidden = !!pessoa() || !!res();
+  if ($('quem').hidden) return;
   $('nomes').replaceChildren(...estado.pessoas.map((p) => {
     const feitos = ['j7', 'd8', 'd9'].filter((c) => p[c] !== null).length;
     const b = el('button', '', p.nome); b.type = 'button';
@@ -241,8 +302,8 @@ const segs = Object.keys(JOGOS).map((k) => {
 
 function desenharMeu() {
   const p = pessoa();
-  $('meu').hidden = !p;
-  if (!p) return;
+  $('meu').hidden = !p || !!res();
+  if ($('meu').hidden) return;
   const J = JOGOS[aba], sel = atual(aba), travado = ocupado || !estado.aberto;
   $('eu').textContent = p.nome;
   segs.forEach(({ k, b, s }) => { b.setAttribute('aria-pressed', k === aba); s.textContent = mudou(k) ? 'Não salvo' : salvo(k).length ? 'Feito' : 'Falta'; });

@@ -12,6 +12,7 @@ Formato descrito em `padroes/versionamento.md` do repositório `workflow-padrao`
 - `.github/workflows/pages.yml`: publica o painel no GitHub Pages pelo runner próprio.
 - página do bolão (`src/bolao.html`) e script da planilha Google (`apps-script/Codigo.gs`), para 8 pessoas registrarem palpites com nome e PIN, sem repetir dezena no mesmo jogo.
 - testes das regras do bolão em `testes/`, rodados pelo `scripts/test.sh`.
+- resultado do sorteio no bolão: aba `Resultado` na planilha, dezenas sorteadas em destaque e contagem de senas, quinas e quadras por jogo.
 
 ### Alterado
 - `src/sw.js`: a página do bolão não é guardada para uso offline.
